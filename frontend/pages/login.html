@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login — SmartShop NEXUS</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Exo+2:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    .pwd-strength-bar-wrap{height:5px;background:var(--bg2);border-radius:4px;margin-top:7px;overflow:hidden}
+    .pwd-strength-bar{height:100%;border-radius:4px;transition:width 0.4s ease,background 0.4s ease;width:0%}
+    .pwd-checks{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+    .pwd-check{font-size:0.71rem;padding:3px 10px;border-radius:50px;transition:all 0.25s;border:1px solid var(--border);color:var(--text-muted);background:var(--surface2)}
+    .pwd-check.pass{background:rgba(0,200,150,0.1);color:var(--green);border-color:rgba(0,200,150,0.3)}
+    .pwd-strength-label{font-size:0.73rem;margin-top:5px;font-weight:600;transition:color 0.3s}
+    .req-box{background:rgba(85,51,255,0.05);border:1px solid rgba(85,51,255,0.15);border-radius:10px;padding:12px 14px;margin-bottom:18px;font-size:0.78rem;color:var(--text-muted);line-height:1.7}
+    .req-box strong{color:var(--accent);display:block;margin-bottom:4px}
+    .admin-tab-row{display:flex;gap:0;margin-bottom:24px;border:1.5px solid var(--border2);border-radius:12px;overflow:hidden}
+    .tab-btn{flex:1;padding:11px;border:none;background:var(--surface2);color:var(--text-muted);font-family:var(--font-head);font-size:0.8rem;font-weight:600;cursor:pointer;transition:all 0.2s;letter-spacing:0.3px}
+    .tab-btn.active{background:var(--grad-accent);color:white}
+    .tab-btn:first-child{border-radius:10px 0 0 10px}
+    .tab-btn:last-child{border-radius:0 10px 10px 0}
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="../index.html" class="nav-brand" style="text-decoration:none">
+    <span class="brand-icon">⚡</span><span class="brand-name">SMARTSHOP</span>
+  </a>
+  <div class="nav-menu">
+    <a href="../index.html" class="nav-link"><i class="fas fa-home"></i> Home</a>
+    <a href="../index.html#products" class="nav-link"><i class="fas fa-th-large"></i> Products</a>
+    <a href="cart.html" class="nav-link"><i class="fas fa-shopping-bag"></i> Cart</a>
+  </div>
+  <div class="nav-actions" style="margin-left:auto">
+    <a href="register.html" class="btn-primary" style="font-size:0.82rem;padding:9px 20px;text-decoration:none">Register Free</a>
+  </div>
+</nav>
+
+<div class="auth-page">
+  <div class="auth-card" style="max-width:460px">
+
+    <!-- Brand -->
+    <div class="auth-logo">
+      <div class="nav-brand" style="justify-content:center;font-size:1.3rem;margin-bottom:4px">
+        <span class="brand-icon">⚡</span><span class="brand-name">SMARTSHOP</span>
+      </div>
+    </div>
+
+    <!-- Login type tabs -->
+    <div class="admin-tab-row">
+      <button class="tab-btn active" id="tabCustomer" onclick="setTab('customer')">
+        <i class="fas fa-user" style="margin-right:7px"></i>Customer Login
+      </button>
+      <button class="tab-btn" id="tabAdmin" onclick="setTab('admin')">
+        <i class="fas fa-shield-alt" style="margin-right:7px"></i>Admin Login
+      </button>
+    </div>
+
+    <h1 class="auth-title" id="loginTitle">Welcome Back</h1>
+    <p class="auth-sub" id="loginSub">Sign in to continue shopping at SmartShop NEXUS</p>
+
+    <!-- Admin requirement box (hidden by default) -->
+    <div class="req-box" id="adminReqBox" style="display:none">
+      <strong>🔒 Admin Login Requirements</strong>
+      • Use your registered admin email address<br/>
+      • Password must meet the strong password policy<br/>
+      • 2FA OTP will be sent to your registered mobile after login<br/>
+      • All admin sessions are logged for security audit
+    </div>
+
+    <!-- Error box -->
+    <div id="loginError" style="display:none;background:rgba(255,61,127,0.1);border:1px solid rgba(255,61,127,0.3);
+      border-radius:10px;padding:12px 16px;font-size:0.85rem;color:var(--accent2);margin-bottom:16px">
+      <i class="fas fa-exclamation-circle" style="margin-right:7px"></i>
+      <span id="loginErrorMsg">Invalid email or password.</span>
+    </div>
+
+    <!-- Email -->
+    <div class="form-group" id="emailGroup">
+      <label for="loginEmail">
+        <i class="fas fa-envelope" style="margin-right:6px;color:var(--accent)"></i>Email Address
+      </label>
+      <input type="email" id="loginEmail" placeholder="you@example.com" oninput="clearErr()"/>
+      <div class="form-error" id="emailErr">Please enter a valid email address</div>
+    </div>
+
+    <!-- Password with show/hide + strength meter -->
+    <div class="form-group" id="passwordGroup">
+      <label for="loginPassword">
+        <i class="fas fa-lock" style="margin-right:6px;color:var(--accent)"></i>Password
+      </label>
+      <div style="position:relative">
+        <input type="password" id="loginPassword" placeholder="Enter your password"
+          style="padding-right:44px" oninput="onPwdInput(this.value)" autocomplete="current-password"/>
+        <button onclick="togPwd('loginPassword',this)" type="button"
+          style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;
+                 color:var(--text-muted);cursor:pointer;font-size:0.9rem" title="Show/Hide password">
+          <i class="fas fa-eye"></i>
+        </button>
+      </div>
+
+      <!-- Password strength bar (visible as you type) -->
+      <div class="pwd-strength-bar-wrap" id="pwdBarWrap" style="display:none">
+        <div class="pwd-strength-bar" id="pwdBar"></div>
+      </div>
+      <div class="pwd-strength-label" id="pwdLabel" style="display:none"></div>
+
+      <!-- Password requirement checks -->
+      <div class="pwd-checks" id="pwdChecks" style="display:none">
+        <span class="pwd-check" id="ck-len">○ 8+ characters</span>
+        <span class="pwd-check" id="ck-up">○ Uppercase</span>
+        <span class="pwd-check" id="ck-low">○ Lowercase</span>
+        <span class="pwd-check" id="ck-num">○ Number</span>
+        <span class="pwd-check" id="ck-sym">○ Symbol</span>
+      </div>
+      <div class="form-error" id="pwdErr">Password must be at least 6 characters</div>
+    </div>
+
+    <!-- Remember + Forgot -->
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.85rem;color:var(--text-muted)">
+        <input type="checkbox" id="rememberMe" style="width:15px;height:15px;accent-color:var(--accent)"/>
+        Remember me
+      </label>
+      <a href="#" style="color:var(--accent);font-size:0.85rem;text-decoration:none;font-weight:600"
+        onclick="showToast('📧 Password reset email sent!')">Forgot password?</a>
+    </div>
+
+    <!-- Login button -->
+    <button class="btn-auth" onclick="handleLogin()" id="loginBtn">
+      <i class="fas fa-sign-in-alt" style="margin-right:8px"></i>Sign In
+    </button>
+
+    <!-- Divider -->
+    <div style="display:flex;align-items:center;gap:12px;margin:20px 0">
+      <div style="flex:1;height:1px;background:var(--border)"></div>
+      <span style="color:var(--text-muted);font-size:0.8rem">or use demo account</span>
+      <div style="flex:1;height:1px;background:var(--border)"></div>
+    </div>
+
+    <!-- Demo login buttons -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px">
+      <button onclick="demoLogin('user')"
+        style="background:var(--surface2);border:1.5px solid var(--border2);border-radius:10px;
+          padding:11px;cursor:pointer;font-family:var(--font-body);font-size:0.82rem;
+          color:var(--text2);transition:all 0.2s;font-weight:500"
+        onmouseover="this.style.borderColor='var(--accent)'"
+        onmouseout="this.style.borderColor='var(--border2)'">
+        <i class="fas fa-user" style="margin-right:6px;color:var(--accent)"></i>Demo Customer
+      </button>
+      <button onclick="demoLogin('admin')"
+        style="background:var(--surface2);border:1.5px solid var(--border2);border-radius:10px;
+          padding:11px;cursor:pointer;font-family:var(--font-body);font-size:0.82rem;
+          color:var(--text2);transition:all 0.2s;font-weight:500"
+        onmouseover="this.style.borderColor='var(--accent2)'"
+        onmouseout="this.style.borderColor='var(--border2)'">
+        <i class="fas fa-shield-alt" style="margin-right:6px;color:var(--accent2)"></i>Demo Admin
+      </button>
+    </div>
+
+    <div class="auth-footer">
+      Don't have an account? <a href="register.html">Create one free →</a>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let currentTab = 'customer';
+
+function setTab(tab) {
+  currentTab = tab;
+  const isAdmin = tab === 'admin';
+  document.getElementById('tabCustomer').classList.toggle('active', !isAdmin);
+  document.getElementById('tabAdmin').classList.toggle('active', isAdmin);
+  document.getElementById('loginTitle').textContent = isAdmin ? 'Admin Access' : 'Welcome Back';
+  document.getElementById('loginSub').textContent = isAdmin
+    ? 'Sign in with your administrator credentials'
+    : 'Sign in to continue shopping at SmartShop NEXUS';
+  document.getElementById('adminReqBox').style.display = isAdmin ? 'block' : 'none';
+  // For admin, show password strength as they type
+  const pwd = document.getElementById('loginPassword').value;
+  if (pwd) onPwdInput(pwd);
+}
+
+function togPwd(id, btn) {
+  const inp = document.getElementById(id);
+  if (!inp) return;
+  const show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password';
+  btn.innerHTML = `<i class="fas fa-eye${show ? '-slash' : ''}"></i>`;
+}
+
+function onPwdInput(val) {
+  const barWrap = document.getElementById('pwdBarWrap');
+  const bar = document.getElementById('pwdBar');
+  const label = document.getElementById('pwdLabel');
+  const checks = document.getElementById('pwdChecks');
+
+  if (!val) {
+    if (barWrap) barWrap.style.display = 'none';
+    if (checks) checks.style.display = 'none';
+    if (label) label.style.display = 'none';
+    return;
+  }
+  if (barWrap) barWrap.style.display = 'block';
+  if (checks) checks.style.display = 'flex';
+  if (label) label.style.display = 'block';
+
+  const rules = [
+    { id: 'ck-len', ok: val.length >= 8, label: '8+ characters' },
+    { id: 'ck-up',  ok: /[A-Z]/.test(val), label: 'Uppercase' },
+    { id: 'ck-low', ok: /[a-z]/.test(val), label: 'Lowercase' },
+    { id: 'ck-num', ok: /[0-9]/.test(val), label: 'Number' },
+    { id: 'ck-sym', ok: /[^a-zA-Z0-9]/.test(val), label: 'Symbol' }
+  ];
+
+  const score = rules.filter(r => r.ok).length;
+  rules.forEach(r => {
+    const el = document.getElementById(r.id);
+    if (!el) return;
+    el.textContent = (r.ok ? '✓' : '○') + ' ' + r.label;
+    el.classList.toggle('pass', r.ok);
+  });
+
+  const levels = [
+    { w: '0%',   c: 'transparent', txt: '' },
+    { w: '20%',  c: 'var(--accent2)', txt: '⚠️ Very Weak' },
+    { w: '40%',  c: '#ff8c42',    txt: '🔶 Weak' },
+    { w: '60%',  c: 'var(--gold)', txt: '🟡 Fair' },
+    { w: '80%',  c: 'var(--accent3)', txt: '🔵 Good' },
+    { w: '100%', c: 'var(--green)', txt: '✅ Strong' }
+  ];
+  const lv = levels[score];
+  if (bar) { bar.style.width = lv.w; bar.style.background = lv.c; }
+  if (label) { label.textContent = lv.txt; label.style.color = lv.c; }
+}
+
+function clearErr() {
+  document.getElementById('loginError').style.display = 'none';
+  document.getElementById('emailGroup').classList.remove('error');
+}
+
+function validateEmail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
+
+function handleLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  const errorDiv = document.getElementById('loginError');
+  const errorMsg = document.getElementById('loginErrorMsg');
+  let valid = true;
+
+  document.getElementById('emailGroup').classList.remove('error');
+  document.getElementById('passwordGroup').classList.remove('error');
+  if (errorDiv) errorDiv.style.display = 'none';
+
+  if (!email || !validateEmail(email)) {
+    document.getElementById('emailGroup').classList.add('error');
+    valid = false;
+  }
+  if (!password || password.length < 6) {
+    document.getElementById('passwordGroup').classList.add('error');
+    valid = false;
+  }
+  if (!valid) return;
+
+  // Admin login: enforce strong password
+  if (currentTab === 'admin') {
+    const strong = password.length >= 8 && /[A-Z]/.test(password) && /[0-9]/.test(password);
+    if (!strong) {
+      if (errorDiv) errorDiv.style.display = 'block';
+      if (errorMsg) errorMsg.textContent = '🔒 Admin login requires a strong password (8+ chars, uppercase & number).';
+      return;
+    }
+  }
+
+  const btn = document.getElementById('loginBtn');
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin" style="margin-right:8px"></i>Authenticating...';
+  btn.disabled = true;
+
+  setTimeout(() => {
+    const role = currentTab === 'admin' ? 'admin' : 'user';
+    const user = { id: Date.now(), name: email.split('@')[0], email, role };
+    try { localStorage.setItem('user', JSON.stringify(user)); } catch(e) {}
+
+    if (role === 'admin') {
+      showToast('✅ Admin login successful! Redirecting to panel...');
+      setTimeout(() => window.location.href = 'admin.html', 1000);
+    } else {
+      showToast('✅ Login successful! Welcome back.');
+      setTimeout(() => window.location.href = '../index.html', 900);
+    }
+  }, 1300);
+}
+
+function demoLogin(role) {
+  const user = role === 'admin'
+    ? { id: 99, name: 'Admin User', email: 'admin@smartshop.in', role: 'admin' }
+    : { id: 1, name: 'Demo Customer', email: 'demo@smartshop.in', role: 'user' };
+  try { localStorage.setItem('user', JSON.stringify(user)); } catch(e) {}
+  showToast('✅ Logged in as ' + user.name);
+  setTimeout(() => {
+    window.location.href = role === 'admin' ? 'admin.html' : '../index.html';
+  }, 800);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Enter') handleLogin(); });
+</script>
+</body>
+</html>

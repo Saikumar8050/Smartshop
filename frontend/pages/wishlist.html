@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Wishlist & Saved — SmartShop NEXUS</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Exo+2:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+<nav class="navbar">
+  <a href="../index.html" class="nav-brand" style="text-decoration:none"><span class="brand-icon">⚡</span><span class="brand-name">SMARTSHOP</span></a>
+  <div class="nav-menu">
+    <a href="../index.html" class="nav-link"><i class="fas fa-home"></i> Home</a>
+    <a href="../index.html#products" class="nav-link"><i class="fas fa-th-large"></i> Products</a>
+    <a href="cart.html" class="nav-link"><i class="fas fa-shopping-bag"></i> Cart</a>
+    <a href="orders.html" class="nav-link"><i class="fas fa-box"></i> Orders</a>
+  </div>
+  <div class="nav-actions" style="margin-left:auto">
+    <a href="cart.html" class="nav-btn"><i class="fas fa-shopping-bag"></i></a>
+  </div>
+</nav>
+
+<div class="page-container" style="max-width:1100px">
+
+  <!-- TAB SWITCHER -->
+  <div style="display:flex;gap:0;margin-bottom:28px;border:1.5px solid var(--border2);border-radius:14px;overflow:hidden;width:fit-content">
+    <button class="tab-btn active" id="tabWish" onclick="switchTab('wish')" style="padding:11px 24px;border:none;background:var(--grad-accent);color:white;font-family:var(--font-head);font-size:.82rem;font-weight:700;cursor:pointer;letter-spacing:.3px">
+      ❤️ Wishlist (<span id="wishCount">0</span>)
+    </button>
+    <button class="tab-btn" id="tabSaved" onclick="switchTab('saved')" style="padding:11px 24px;border:none;background:var(--surface2);color:var(--text-muted);font-family:var(--font-head);font-size:.82rem;font-weight:600;cursor:pointer;letter-spacing:.3px;border-left:1px solid var(--border2)">
+      🔖 Saved Later (<span id="savedCount">0</span>)
+    </button>
+    <button class="tab-btn" id="tabAlerts" onclick="switchTab('alerts')" style="padding:11px 24px;border:none;background:var(--surface2);color:var(--text-muted);font-family:var(--font-head);font-size:.82rem;font-weight:600;cursor:pointer;letter-spacing:.3px;border-left:1px solid var(--border2)">
+      🔔 Alerts (<span id="alertCount">0</span>)
+    </button>
+  </div>
+
+  <!-- WISHLIST TAB -->
+  <div id="panelWish">
+    <div id="emptyWishlist" style="display:none;text-align:center;padding:80px 20px;color:var(--text-muted)">
+      <i class="fas fa-heart" style="font-size:3.5rem;display:block;margin-bottom:18px;opacity:.2;color:var(--accent2)"></i>
+      <h3 style="font-family:var(--font-head);margin-bottom:10px">No saved items yet</h3>
+      <p style="margin-bottom:22px">Browse products and click ❤️ to save favorites</p>
+      <a href="../index.html" class="btn-primary" style="text-decoration:none;display:inline-flex;align-items:center;gap:8px"><i class="fas fa-rocket"></i> Browse Products</a>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px" id="wishGrid"></div>
+  </div>
+
+  <!-- SAVE FOR LATER TAB -->
+  <div id="panelSaved" style="display:none">
+    <div id="emptySaved" style="display:none;text-align:center;padding:80px 20px;color:var(--text-muted)">
+      <i class="fas fa-bookmark" style="font-size:3.5rem;display:block;margin-bottom:18px;opacity:.2"></i>
+      <h3 style="font-family:var(--font-head);margin-bottom:10px">Nothing saved for later</h3>
+      <p style="margin-bottom:22px">Click "Save for Later" on any product card</p>
+      <a href="../index.html" class="btn-primary" style="text-decoration:none;display:inline-flex;align-items:center;gap:8px"><i class="fas fa-rocket"></i> Browse Products</a>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px" id="savedGrid"></div>
+  </div>
+
+  <!-- ALERTS TAB -->
+  <div id="panelAlerts" style="display:none">
+    <div id="emptyAlerts" style="display:none;text-align:center;padding:80px 20px;color:var(--text-muted)">
+      <i class="fas fa-bell" style="font-size:3.5rem;display:block;margin-bottom:18px;opacity:.2"></i>
+      <h3 style="font-family:var(--font-head);margin-bottom:10px">No alerts set</h3>
+      <p style="margin-bottom:22px">Set price drop or restock alerts from product cards</p>
+      <a href="../index.html" class="btn-primary" style="text-decoration:none;display:inline-flex;align-items:center;gap:8px"><i class="fas fa-rocket"></i> Browse Products</a>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px" id="alertsGrid"></div>
+  </div>
+
+</div>
+
+<!-- RECENTLY VIEWED -->
+<div id="rvSection" style="display:none;padding:0 40px 60px">
+  <div class="nexus-section-header" style="margin-bottom:16px">
+    <h2 style="font-family:var(--font-head);font-size:1.2rem;font-weight:800">🕐 Recently Viewed</h2>
+  </div>
+  <div style="display:flex;gap:16px;overflow-x:auto;padding-bottom:10px" id="rvGrid"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="../js/data.js"></script>
+<script>
+let wishlist=[], saveForLater=[], priceAlerts={}, restockAlerts={}, cart=[], browsingHistory=[];
+try{wishlist=JSON.parse(localStorage.getItem('wishlist'))||[];}catch(e){}
+try{saveForLater=JSON.parse(localStorage.getItem('saveForLater'))||[];}catch(e){}
+try{priceAlerts=JSON.parse(localStorage.getItem('priceAlerts'))||{};}catch(e){}
+try{restockAlerts=JSON.parse(localStorage.getItem('restockAlerts'))||{};}catch(e){}
+try{cart=JSON.parse(localStorage.getItem('cart'))||[];}catch(e){}
+try{browsingHistory=JSON.parse(localStorage.getItem('history'))||[];}catch(e){}
+
+document.addEventListener('DOMContentLoaded', ()=>{ renderAll(); renderRV(); });
+
+function switchTab(tab) {
+  ['wish','saved','alerts'].forEach(t => {
+    document.getElementById('panel'+cap(t)).style.display = t===tab?'block':'none';
+    const btn = document.getElementById('tab'+cap(t));
+    if (t===tab) { btn.style.background='var(--grad-accent)';btn.style.color='white'; }
+    else { btn.style.background='var(--surface2)';btn.style.color='var(--text-muted)'; }
+  });
+}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+
+function renderAll(){
+  renderWishlist(); renderSaved(); renderAlerts();
+  document.getElementById('wishCount').textContent=wishlist.length;
+  document.getElementById('savedCount').textContent=saveForLater.length;
+  document.getElementById('alertCount').textContent=Object.keys(priceAlerts).length+Object.keys(restockAlerts).length;
+}
+
+function renderWishlist(){
+  const grid=document.getElementById('wishGrid'),empty=document.getElementById('emptyWishlist');
+  const items=PRODUCTS.filter(p=>wishlist.includes(p.id));
+  if(items.length===0){if(grid)grid.innerHTML='';if(empty)empty.style.display='block';return;}
+  if(empty)empty.style.display='none';
+  grid.innerHTML=items.map(p=>{
+    const disc=Math.round(((p.originalPrice-p.price)/p.originalPrice)*100);
+    const stars='★'.repeat(Math.floor(p.rating))+'☆'.repeat(5-Math.floor(p.rating));
+    return `<div style="background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow-card);transition:all .3s" onmouseover="this.style.borderColor='var(--accent-light)';this.style.transform='translateY(-4px)'" onmouseout="this.style.borderColor='var(--border)';this.style.transform='translateY(0)'">
+      <div style="position:relative;height:180px;overflow:hidden">
+        <img src="${p.images[0]}" style="width:100%;height:100%;object-fit:cover;transition:transform .4s" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'" onerror="this.style.background='var(--surface2)'"/>
+        <span style="position:absolute;top:10px;right:10px;background:rgba(255,61,127,.12);color:var(--accent2);border:1px solid rgba(255,61,127,.25);border-radius:50px;padding:3px 10px;font-size:.7rem;font-weight:700">-${disc}%</span>
+        <button onclick="removeWish(${p.id},this)" style="position:absolute;top:10px;left:10px;background:rgba(255,255,255,.9);border:none;border-radius:50%;width:32px;height:32px;cursor:pointer;color:var(--accent2);font-size:.85rem;display:flex;align-items:center;justify-content:center"><i class="fas fa-heart"></i></button>
+      </div>
+      <div style="padding:14px">
+        <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--accent);font-family:var(--font-head);margin-bottom:4px">${p.category}</div>
+        <div style="font-family:var(--font-head);font-size:.88rem;font-weight:700;margin-bottom:6px;line-height:1.25">${p.name}</div>
+        <div style="color:var(--gold);font-size:.82rem;margin-bottom:8px">${stars} ${p.rating}</div>
+        <!-- Ratings summary mini -->
+        <div style="font-size:.74rem;color:var(--text-muted);margin-bottom:10px">${(p.pros&&p.pros[0])?'✅ '+p.pros[0]:''}</div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+          <span style="font-family:var(--font-head);font-size:1.05rem;font-weight:800;color:var(--accent)">₹${p.price.toLocaleString()}</span>
+          <span style="text-decoration:line-through;color:var(--text-muted);font-size:.8rem">₹${p.originalPrice.toLocaleString()}</span>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button onclick="addToCartHere(${p.id})" style="flex:1;background:var(--grad-accent);border:none;border-radius:50px;padding:10px;color:white;font-family:var(--font-head);font-weight:700;font-size:.78rem;cursor:pointer;transition:all .3s;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 4px 14px rgba(85,51,255,.3)">
+            <i class="fas fa-cart-plus"></i> Add to Cart
+          </button>
+          <button onclick="saveForLaterHere(${p.id})" style="background:var(--surface2);border:1.5px solid var(--border);border-radius:50px;padding:10px 12px;cursor:pointer;color:var(--text-muted);font-size:.8rem;transition:all .2s" title="Save for Later"><i class="fas fa-bookmark"></i></button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderSaved(){
+  const grid=document.getElementById('savedGrid'),empty=document.getElementById('emptySaved');
+  const items=PRODUCTS.filter(p=>saveForLater.includes(p.id));
+  if(items.length===0){if(grid)grid.innerHTML='';if(empty)empty.style.display='block';return;}
+  if(empty)empty.style.display='none';
+  grid.innerHTML=items.map(p=>`
+    <div style="background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius-lg);padding:16px;display:flex;gap:14px;align-items:flex-start;box-shadow:var(--shadow-sm)">
+      <img src="${p.images[0]}" style="width:72px;height:72px;object-fit:cover;border-radius:10px;flex-shrink:0" onerror="this.style.display='none'"/>
+      <div style="flex:1;min-width:0">
+        <div style="font-family:var(--font-head);font-size:.88rem;font-weight:700;margin-bottom:3px">${p.name}</div>
+        <div style="color:var(--text-muted);font-size:.78rem;margin-bottom:8px">${p.category} · ${p.brand}</div>
+        <div style="font-family:var(--font-head);color:var(--accent);font-size:1rem;font-weight:800">₹${p.price.toLocaleString()}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0">
+        <button onclick="addToCartHere(${p.id})" style="background:var(--grad-accent);border:none;border-radius:8px;padding:7px 14px;color:white;font-size:.76rem;font-weight:700;cursor:pointer;font-family:var(--font-head)">+ Cart</button>
+        <button onclick="removeSaved(${p.id})" style="background:none;border:1px solid var(--border2);border-radius:8px;padding:6px 12px;color:var(--text-muted);font-size:.74rem;cursor:pointer">Remove</button>
+      </div>
+    </div>`).join('');
+}
+
+function renderAlerts(){
+  const grid=document.getElementById('alertsGrid'),empty=document.getElementById('emptyAlerts');
+  const pItems=Object.keys(priceAlerts).map(id=>({id:parseInt(id),type:'price',price:priceAlerts[id]}));
+  const rItems=Object.keys(restockAlerts).map(id=>({id:parseInt(id),type:'restock'}));
+  const all=[...pItems,...rItems];
+  if(all.length===0){if(grid)grid.innerHTML='';if(empty)empty.style.display='block';return;}
+  if(empty)empty.style.display='none';
+  grid.innerHTML=all.map(a=>{
+    const p=PRODUCTS.find(pr=>pr.id===a.id);
+    if(!p) return '';
+    const isPrice=a.type==='price';
+    return `<div style="background:var(--surface);border:1.5px solid ${isPrice?'rgba(85,51,255,.2)':'rgba(255,183,0,.25)'};border-radius:var(--radius-lg);padding:16px;display:flex;gap:14px;align-items:center;box-shadow:var(--shadow-sm)">
+      <img src="${p.images[0]}" style="width:60px;height:60px;object-fit:cover;border-radius:10px;flex-shrink:0"/>
+      <div style="flex:1">
+        <div style="font-family:var(--font-head);font-size:.87rem;font-weight:700;margin-bottom:3px">${p.name}</div>
+        <div style="font-size:.78rem;color:var(--text-muted);margin-bottom:5px">
+          ${isPrice?`🔔 Price alert set at ₹${(a.price||p.price).toLocaleString()} — current: ₹${p.price.toLocaleString()}`:`📦 Restock alert — ${p.stock<20?`Only ${p.stock} left`:'Back in stock!'}`}
+        </div>
+        <span style="font-size:.7rem;padding:2px 9px;border-radius:50px;font-weight:700;font-family:var(--font-head);background:${isPrice?'rgba(85,51,255,.1)':'rgba(255,183,0,.12)'};color:${isPrice?'var(--accent)':'var(--gold)'};border:1px solid ${isPrice?'rgba(85,51,255,.2)':'rgba(255,183,0,.3)'}">
+          ${isPrice?'💰 Price Alert':'📦 Restock Alert'}
+        </span>
+      </div>
+      <button onclick="removeAlert(${a.id},'${a.type}')" style="background:none;border:1px solid var(--border);border-radius:8px;padding:6px 11px;color:var(--text-muted);font-size:.75rem;cursor:pointer;flex-shrink:0">✕ Remove</button>
+    </div>`;
+  }).join('');
+}
+
+function renderRV(){
+  const section=document.getElementById('rvSection'),grid=document.getElementById('rvGrid');
+  if(!section||!grid) return;
+  const items=browsingHistory.slice(0,6).map(id=>PRODUCTS.find(p=>p.id===id)).filter(Boolean);
+  if(items.length===0){section.style.display='none';return;}
+  section.style.display='block';
+  grid.innerHTML=items.map(p=>`
+    <div style="min-width:160px;background:var(--surface);border:1.5px solid var(--border);border-radius:12px;overflow:hidden;cursor:pointer;flex-shrink:0;transition:all .2s" onclick="window.location.href='../index.html'" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
+      <img src="${p.images[0]}" style="width:100%;height:110px;object-fit:cover" onerror="this.style.display='none'"/>
+      <div style="padding:10px">
+        <div style="font-size:.78rem;font-weight:600;line-height:1.3;margin-bottom:4px">${p.name.slice(0,28)}…</div>
+        <div style="font-family:var(--font-head);color:var(--accent);font-size:.85rem;font-weight:700">₹${p.price.toLocaleString()}</div>
+      </div>
+    </div>`).join('');
+}
+
+function removeWish(id){
+  wishlist=wishlist.filter(i=>i!==id);
+  try{localStorage.setItem('wishlist',JSON.stringify(wishlist));}catch(e){}
+  renderAll(); showToast('💔 Removed from wishlist');
+}
+function saveForLaterHere(id){
+  if(!saveForLater.includes(id)){saveForLater.push(id);try{localStorage.setItem('saveForLater',JSON.stringify(saveForLater));}catch(e){}}
+  showToast('🔖 Saved for later!'); renderAll();
+}
+function removeSaved(id){
+  saveForLater=saveForLater.filter(i=>i!==id);
+  try{localStorage.setItem('saveForLater',JSON.stringify(saveForLater));}catch(e){}
+  renderAll(); showToast('🗑️ Removed');
+}
+function removeAlert(id,type){
+  if(type==='price'){delete priceAlerts[id];try{localStorage.setItem('priceAlerts',JSON.stringify(priceAlerts));}catch(e){}}
+  else{delete restockAlerts[id];try{localStorage.setItem('restockAlerts',JSON.stringify(restockAlerts));}catch(e){}}
+  renderAll(); showToast('🗑️ Alert removed');
+}
+function addToCartHere(productId){
+  const u=JSON.parse(localStorage.getItem('user')||'null');
+  if(!u){showToast('⚠️ Please login first');return;}
+  const existing=cart.find(c=>c.id===productId);
+  if(existing)existing.qty++;else cart.push({id:productId,qty:1});
+  try{localStorage.setItem('cart',JSON.stringify(cart));}catch(e){}
+  showToast('✅ Added to cart!');
+}
+function showToast(msg){const t=document.getElementById('toast');if(!t)return;t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2800);}
+</script>
+</body>
+</html>

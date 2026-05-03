@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Orders — SmartShop NEXUS</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Exo+2:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="../index.html" class="nav-brand" style="text-decoration:none">
+    <span class="brand-icon">⚡</span><span class="brand-name">SMARTSHOP</span>
+  </a>
+  <div class="nav-menu">
+    <a href="../index.html" class="nav-link"><i class="fas fa-home"></i> Home</a>
+    <a href="../index.html#products" class="nav-link"><i class="fas fa-th-large"></i> Products</a>
+    <a href="cart.html" class="nav-link"><i class="fas fa-shopping-bag"></i> Cart</a>
+    <a href="wishlist.html" class="nav-link"><i class="fas fa-heart"></i> Wishlist</a>
+  </div>
+  <div class="nav-actions" style="margin-left:auto">
+    <a href="../index.html" class="nav-btn"><i class="fas fa-home"></i></a>
+    <a href="cart.html" class="nav-btn"><i class="fas fa-shopping-bag"></i></a>
+  </div>
+</nav>
+
+<div class="page-container">
+  <h1 class="page-title">📦 My Orders</h1>
+
+  <!-- Filter tabs -->
+  <div style="display:flex;gap:8px;margin-bottom:28px;flex-wrap:wrap">
+    <button class="filter-btn active" onclick="filterOrders('all',this)">All Orders</button>
+    <button class="filter-btn" onclick="filterOrders('processing',this)">Processing</button>
+    <button class="filter-btn" onclick="filterOrders('delivered',this)">Delivered</button>
+    <button class="filter-btn" onclick="filterOrders('cancelled',this)">Cancelled</button>
+  </div>
+
+  <div id="ordersContainer" style="display:flex;flex-direction:column;gap:16px"></div>
+</div>
+
+<!-- Track Modal -->
+<div id="trackModal" style="display:none;position:fixed;inset:0;background:rgba(13,10,46,0.7);
+  backdrop-filter:blur(8px);z-index:9999;align-items:center;justify-content:center;padding:20px">
+  <div style="background:var(--surface);border:1.5px solid var(--border2);border-radius:var(--radius-xl);
+    padding:36px;max-width:480px;width:100%;box-shadow:var(--shadow-lg)">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+      <h3 style="font-family:var(--font-head);font-size:1.2rem" id="trackTitle">Track Order</h3>
+      <button onclick="document.getElementById('trackModal').style.display='none'"
+        style="background:var(--surface2);border:1px solid var(--border);border-radius:50%;
+               width:32px;height:32px;cursor:pointer;color:var(--text-muted);font-size:0.9rem">✕</button>
+    </div>
+    <div class="tracking-steps" id="trackingSteps"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DEMO_ORDERS = [
+  {
+    id: 'SS2026001', date: 'Apr 20, 2026', status: 'processing',
+    items: [{ name: 'Wireless Earbuds Pro X', img: 'https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=80', qty: 1, price: 2999 }],
+    total: 2999
+  },
+  {
+    id: 'SS2026002', date: 'Apr 18, 2026', status: 'delivered',
+    items: [
+      { name: 'Eco Yoga Mat Pro', img: 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=80', qty: 1, price: 1299 },
+      { name: 'Bamboo Fusion Water Bottle', img: 'https://images.unsplash.com/photo-1602143407151-7111542de6e8?w=80', qty: 2, price: 899 }
+    ],
+    total: 3097
+  },
+  {
+    id: 'SS2026003', date: 'Apr 10, 2026', status: 'delivered',
+    items: [{ name: 'Python Mastery Complete Guide', img: 'https://images.unsplash.com/photo-1532012197267-da84d127e765?w=80', qty: 1, price: 599 }],
+    total: 599
+  },
+  {
+    id: 'SS2026004', date: 'Apr 5, 2026', status: 'cancelled',
+    items: [{ name: 'Smart Watch Series X', img: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=80', qty: 1, price: 8999 }],
+    total: 8999
+  }
+];
+
+let currentFilter = 'all';
+
+function filterOrders(filter, btn) {
+  currentFilter = filter;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderOrders();
+}
+
+function renderOrders() {
+  const container = document.getElementById('ordersContainer');
+  const orders = currentFilter === 'all' ? DEMO_ORDERS : DEMO_ORDERS.filter(o => o.status === currentFilter);
+
+  if (orders.length === 0) {
+    container.innerHTML = `<div style="text-align:center;padding:80px;color:var(--text-muted)">
+      <i class="fas fa-box-open" style="font-size:3rem;display:block;margin-bottom:16px;opacity:0.25"></i>
+      <h3 style="font-family:var(--font-head)">No ${currentFilter} orders</h3></div>`;
+    return;
+  }
+
+  const statusConfig = {
+    processing: { label: 'Processing', class: 'badge-yellow' },
+    delivered: { label: 'Delivered', class: 'badge-green' },
+    cancelled: { label: 'Cancelled', class: 'badge-red' }
+  };
+
+  container.innerHTML = orders.map(order => {
+    const s = statusConfig[order.status] || { label: order.status, class: 'badge-blue' };
+    const itemsHTML = order.items.map(item => `
+      <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px">
+        <img src="${item.img}" style="width:60px;height:60px;object-fit:cover;border-radius:10px;flex-shrink:0"
+          onerror="this.style.display='none'"/>
+        <div style="flex:1">
+          <div style="font-weight:600;font-size:0.9rem">${item.name}</div>
+          <div style="color:var(--text-muted);font-size:0.8rem">Qty: ${item.qty}</div>
+        </div>
+        <div style="font-family:var(--font-head);color:var(--accent);font-weight:700">₹${(item.price * item.qty).toLocaleString()}</div>
+      </div>`).join('');
+
+    const actions = order.status === 'processing'
+      ? `<button onclick="trackOrder('${order.id}')" style="background:var(--surface2);border:1.5px solid var(--border2);
+           border-radius:10px;padding:9px 16px;color:var(--text2);cursor:pointer;font-family:var(--font-body);
+           font-size:0.82rem;font-weight:600;transition:all 0.2s">
+           <i class="fas fa-map-marker-alt" style="margin-right:6px;color:var(--accent)"></i>Track Order</button>
+         <button onclick="showToast('⚠️ Cancel request submitted')" style="background:rgba(255,61,127,0.08);
+           border:1px solid rgba(255,61,127,0.25);border-radius:10px;padding:9px 16px;color:var(--accent2);
+           cursor:pointer;font-family:var(--font-body);font-size:0.82rem;font-weight:600">Cancel</button>`
+      : order.status === 'delivered'
+      ? `<button onclick="trackOrder('${order.id}')" style="background:var(--surface2);border:1.5px solid var(--border2);
+           border-radius:10px;padding:9px 16px;color:var(--text2);cursor:pointer;font-family:var(--font-body);
+           font-size:0.82rem;font-weight:600">
+           <i class="fas fa-star" style="margin-right:6px;color:var(--gold)"></i>Review</button>
+         <button onclick="reorder('${order.id}')" style="background:rgba(85,51,255,0.08);
+           border:1px solid rgba(85,51,255,0.2);border-radius:10px;padding:9px 16px;color:var(--accent);
+           cursor:pointer;font-family:var(--font-body);font-size:0.82rem;font-weight:600">
+           <i class="fas fa-redo" style="margin-right:6px"></i>Reorder</button>`
+      : `<button onclick="showToast('Order was cancelled on ${order.date}')" style="background:var(--surface2);
+           border:1px solid var(--border);border-radius:10px;padding:9px 16px;color:var(--text-muted);
+           cursor:pointer;font-family:var(--font-body);font-size:0.82rem">
+           <i class="fas fa-info-circle" style="margin-right:6px"></i>Details</button>`;
+
+    return `
+    <div style="background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius-lg);
+      overflow:hidden;box-shadow:var(--shadow-sm);transition:box-shadow 0.2s"
+      onmouseover="this.style.boxShadow='var(--shadow)'" onmouseout="this.style.boxShadow='var(--shadow-sm)'">
+      <div style="padding:16px 20px;display:flex;justify-content:space-between;align-items:center;
+        border-bottom:1px solid var(--border);background:var(--surface2)">
+        <div>
+          <span style="font-family:var(--font-head);font-weight:800;font-size:0.95rem">Order #${order.id}</span>
+          <span style="color:var(--text-muted);font-size:0.82rem;margin-left:12px">
+            <i class="fas fa-calendar-alt" style="margin-right:4px"></i>${order.date}
+          </span>
+        </div>
+        <span class="badge ${s.class}">${s.label}</span>
+      </div>
+      <div style="padding:16px 20px">
+        ${itemsHTML}
+        <div style="display:flex;justify-content:space-between;align-items:center;padding-top:14px;
+          border-top:1px solid var(--border)">
+          <span style="font-size:0.9rem">Total: <strong style="font-family:var(--font-head);color:var(--accent)">₹${order.total.toLocaleString()}</strong></span>
+          <div style="display:flex;gap:8px">${actions}</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function trackOrder(orderId) {
+  document.getElementById('trackTitle').textContent = `Track Order #${orderId}`;
+  const steps = [
+    { icon: '✅', label: 'Order Placed', time: 'Confirmed immediately', state: 'done' },
+    { icon: '✅', label: 'Payment Confirmed', time: 'Processed in 2 minutes', state: 'done' },
+    { icon: '✅', label: 'Packed at Warehouse', time: 'Ready for dispatch', state: 'done' },
+    { icon: '🚚', label: 'Out for Delivery', time: 'Expected today by 8 PM', state: 'active' },
+    { icon: '📦', label: 'Delivered', time: 'Awaiting delivery', state: 'pending' }
+  ];
+  document.getElementById('trackingSteps').innerHTML = steps.map((s, i) => `
+    <div class="tracking-step">
+      <div class="step-indicator ${s.state}">${s.icon}</div>
+      <div class="step-info">
+        <strong>${s.label}</strong>
+        <small>${s.time}</small>
+      </div>
+      ${i < steps.length - 1 ? `<div style="position:absolute;left:19px;top:50px;width:2px;height:28px;
+        background:${s.state === 'done' ? 'var(--green)' : 'var(--border)'}"></div>` : ''}
+    </div>`).join('');
+  document.getElementById('trackModal').style.display = 'flex';
+}
+
+function reorder(orderId) {
+  const order = DEMO_ORDERS.find(o => o.id === orderId);
+  if (!order) return;
+  showToast('🔄 Items added to cart for reorder!');
+  setTimeout(() => window.location.href = 'cart.html', 1000);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._t);
+  t._t = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+document.addEventListener('DOMContentLoaded', renderOrders);
+</script>
+</body>
+</html>

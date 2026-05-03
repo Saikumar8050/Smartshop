@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cart — SmartShop NEXUS</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Exo+2:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="../index.html" class="nav-brand" style="text-decoration:none">
+    <span class="brand-icon">⚡</span><span class="brand-name">SMARTSHOP</span>
+  </a>
+  <div class="nav-menu">
+    <a href="../index.html" class="nav-link"><i class="fas fa-home"></i> Home</a>
+    <a href="../index.html#products" class="nav-link"><i class="fas fa-th-large"></i> Products</a>
+    <a href="orders.html" class="nav-link"><i class="fas fa-box"></i> Orders</a>
+    <a href="wishlist.html" class="nav-link"><i class="fas fa-heart"></i> Wishlist</a>
+  </div>
+  <div class="nav-actions" style="margin-left:auto">
+    <a href="login.html" class="nav-btn"><i class="fas fa-user"></i></a>
+  </div>
+</nav>
+
+<div class="page-container" style="max-width:1100px">
+  <h1 class="page-title">🛒 My Cart</h1>
+
+  <div id="emptyMsg" style="display:none;text-align:center;padding:100px 20px;color:var(--text-muted)">
+    <i class="fas fa-shopping-bag" style="font-size:4rem;display:block;margin-bottom:20px;opacity:0.25"></i>
+    <h3 style="font-family:var(--font-head);margin-bottom:10px;font-size:1.3rem">Your cart is empty</h3>
+    <p style="margin-bottom:24px">Add products to get started on your futuristic shopping journey</p>
+    <a href="../index.html" class="btn-primary" style="text-decoration:none;display:inline-flex;align-items:center;gap:8px">
+      <i class="fas fa-rocket"></i> Browse Products
+    </a>
+  </div>
+
+  <div class="cart-layout" id="cartLayout">
+    <div class="cart-items" id="cartItems"></div>
+    <div class="cart-summary" id="cartSummary">
+      <h3>Order Summary</h3>
+      <div class="summary-row"><span>Subtotal</span><span id="subtotal">₹0</span></div>
+      <div class="summary-row"><span>Delivery</span><span id="delivery" style="color:var(--green)">₹0</span></div>
+      <div class="summary-row"><span>Platform Discount</span><span id="discountAmt" style="color:var(--green)">-₹0</span></div>
+      <div class="summary-row total"><span>Grand Total</span><span id="totalAmt" style="background:var(--grad-accent);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-family:var(--font-head);font-size:1.2rem">₹0</span></div>
+
+      <div id="ecoBar" style="background:rgba(0,200,150,0.08);border:1px solid rgba(0,200,150,0.2);border-radius:12px;padding:12px 14px;margin:16px 0;font-size:0.82rem">
+        🌿 <strong id="ecoMsg">Calculating eco-score...</strong>
+      </div>
+
+      <!-- Coupon -->
+      <div style="display:flex;gap:8px;margin-bottom:8px">
+        <input type="text" id="couponInput" placeholder="Coupon code" style="flex:1;padding:10px 14px;background:var(--surface2);
+          border:1.5px solid var(--border2);border-radius:10px;color:var(--text);font-family:var(--font-body);
+          font-size:0.84rem;outline:none" />
+        <button onclick="applyCoupon()" style="background:var(--surface2);border:1.5px solid var(--border2);
+          border-radius:10px;padding:10px 16px;cursor:pointer;font-family:var(--font-head);font-size:0.78rem;
+          font-weight:600;color:var(--accent);transition:all 0.2s;white-space:nowrap"
+          onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border2)'">
+          Apply
+        </button>
+      </div>
+      <div id="couponMsg" style="font-size:0.78rem;margin-bottom:12px;min-height:16px"></div>
+
+      <button class="btn-checkout" onclick="proceedCheckout()">
+        <i class="fas fa-lock"></i> Secure Checkout <i class="fas fa-arrow-right"></i>
+      </button>
+
+      <div style="display:flex;justify-content:center;gap:12px;margin-top:12px;opacity:0.6">
+        <i class="fab fa-cc-visa" style="font-size:1.5rem;color:var(--text-muted)"></i>
+        <i class="fab fa-cc-mastercard" style="font-size:1.5rem;color:var(--text-muted)"></i>
+        <i class="fas fa-mobile-alt" style="font-size:1.1rem;color:var(--text-muted);margin-top:3px"></i>
+        <i class="fas fa-money-bill-wave" style="font-size:1.1rem;color:var(--text-muted);margin-top:3px"></i>
+      </div>
+
+      <div style="margin-top:20px">
+        <div style="color:var(--text-muted);font-size:0.78rem;margin-bottom:8px;font-weight:600">🤖 AI Suggestions</div>
+        <div id="predictive"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Order Confirmation Modal -->
+<div id="orderModal" style="display:none;position:fixed;inset:0;background:rgba(13,10,46,0.7);
+  backdrop-filter:blur(8px);z-index:9999;align-items:center;justify-content:center;padding:20px">
+  <div style="background:var(--surface);border:1.5px solid var(--border2);border-radius:var(--radius-xl);
+    padding:40px;max-width:500px;width:100%;text-align:center;box-shadow:var(--shadow-lg)">
+    <div style="width:72px;height:72px;background:rgba(0,200,150,0.12);border:2px solid rgba(0,200,150,0.3);
+      border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2rem;margin:0 auto 20px">
+      ✅
+    </div>
+    <h2 style="font-family:var(--font-head);font-size:1.5rem;margin-bottom:8px">Order Confirmed!</h2>
+    <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:20px" id="orderConfirmMsg">
+      Your order has been placed successfully.
+    </p>
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:16px;
+      margin-bottom:20px;text-align:left">
+      <div style="display:flex;justify-content:space-between;margin-bottom:10px">
+        <span style="color:var(--text-muted);font-size:0.85rem">Order ID</span>
+        <span style="font-family:var(--font-head);font-size:0.85rem;color:var(--accent)" id="confirmOrderId">#SS2026001</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:10px">
+        <span style="color:var(--text-muted);font-size:0.85rem">Total Paid</span>
+        <span style="font-weight:700" id="confirmTotal">₹0</span>
+      </div>
+      <div style="display:flex;justify-content:space-between">
+        <span style="color:var(--text-muted);font-size:0.85rem">Estimated Delivery</span>
+        <span style="color:var(--green);font-weight:600;font-size:0.85rem" id="confirmDelivery">3-5 days</span>
+      </div>
+    </div>
+    <div style="background:rgba(85,51,255,0.08);border:1px solid rgba(85,51,255,0.2);border-radius:10px;
+      padding:12px;margin-bottom:20px;font-size:0.82rem;color:var(--text2)">
+      📧 <strong>Email confirmation</strong> & 📱 <strong>SMS alert</strong> sent to your registered contact
+    </div>
+    <div style="display:flex;gap:12px">
+      <a href="orders.html" style="flex:1;background:var(--grad-accent);border:none;border-radius:50px;
+        padding:13px;color:white;font-family:var(--font-head);font-weight:700;font-size:0.85rem;
+        cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;
+        letter-spacing:0.3px;transition:all 0.3s">
+        <i class="fas fa-box"></i> Track Order
+      </a>
+      <a href="../index.html" style="flex:1;background:var(--surface2);border:1.5px solid var(--border2);
+        border-radius:50px;padding:13px;color:var(--text2);font-family:var(--font-head);font-weight:700;
+        font-size:0.85rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;
+        text-decoration:none;transition:all 0.2s">
+        Continue Shopping
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="../js/data.js"></script>
+<script>
+let cart = [];
+let currentUser = null;
+let couponDiscount = 0;
+
+try { cart = JSON.parse(localStorage.getItem('cart')) || []; } catch(e) { cart = []; }
+try { currentUser = JSON.parse(localStorage.getItem('user')) || null; } catch(e) {}
+
+document.addEventListener('DOMContentLoaded', render);
+
+function render() {
+  const layout = document.getElementById('cartLayout');
+  const empty = document.getElementById('emptyMsg');
+  if (!cart || cart.length === 0) {
+    if (layout) layout.style.display = 'none';
+    if (empty) empty.style.display = 'block';
+    return;
+  }
+  if (layout) layout.style.display = 'grid';
+  if (empty) empty.style.display = 'none';
+
+  let subtotal = 0;
+  let totalEco = 0;
+  const validCart = cart.filter(item => PRODUCTS.find(p => p.id === item.id));
+
+  const html = validCart.map(item => {
+    const p = PRODUCTS.find(pr => pr.id === item.id);
+    if (!p) return '';
+    subtotal += p.price * item.qty;
+    totalEco += p.sustainabilityScore;
+    return `
+    <div class="cart-item">
+      <img src="${p.images ? p.images[0] : p.image}" alt="${p.name}"
+        onerror="this.src='https://via.placeholder.com/90?text=P'"/>
+      <div class="cart-item-info">
+        <div class="cart-item-name">${p.name}</div>
+        <div style="color:var(--text-muted);font-size:0.82rem;margin-bottom:4px">${p.category} · ${p.brand || ''}</div>
+        <div style="color:var(--accent);font-family:var(--font-head);font-size:1.1rem;font-weight:800">
+          ₹${p.price.toLocaleString()}
+        </div>
+        <div class="cart-qty">
+          <button class="qty-btn" onclick="changeQty(${p.id}, -1)">−</button>
+          <span style="font-weight:700;min-width:24px;text-align:center">${item.qty}</span>
+          <button class="qty-btn" onclick="changeQty(${p.id}, 1)">+</button>
+          <span style="color:var(--text-muted);font-size:0.85rem">= ₹${(p.price * item.qty).toLocaleString()}</span>
+        </div>
+        <button class="remove-btn" onclick="removeItem(${p.id})">
+          <i class="fas fa-trash-alt"></i> Remove
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('cartItems').innerHTML = html;
+
+  const delivery = subtotal >= 999 ? 0 : 99;
+  const discount = couponDiscount;
+  const total = subtotal + delivery - discount;
+  const avgEco = totalEco / validCart.length;
+
+  document.getElementById('subtotal').textContent = `₹${subtotal.toLocaleString()}`;
+  document.getElementById('delivery').textContent = delivery === 0 ? '🎉 FREE' : `₹${delivery}`;
+  document.getElementById('delivery').style.color = delivery === 0 ? 'var(--green)' : 'var(--text2)';
+  document.getElementById('discountAmt').textContent = discount > 0 ? `-₹${discount}` : '-₹0';
+  document.getElementById('totalAmt').textContent = `₹${total.toLocaleString()}`;
+  document.getElementById('ecoMsg').textContent =
+    `Cart eco-score: ${avgEco.toFixed(1)}/10 — ${avgEco >= 7 ? '🌿 Sustainable choices!' : avgEco >= 5 ? 'Moderate impact' : 'Consider greener options'}`;
+
+  // AI suggestions
+  const inCart = validCart.map(i => i.id);
+  const catsSeen = [...new Set(validCart.map(i => { const p = PRODUCTS.find(pr => pr.id === i.id); return p ? p.category : ''; }))];
+  const suggestions = PRODUCTS.filter(p => catsSeen.includes(p.category) && !inCart.includes(p.id))
+    .sort((a, b) => b.rating - a.rating).slice(0, 2);
+  document.getElementById('predictive').innerHTML = suggestions.map(p =>
+    `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);cursor:pointer"
+       onclick="window.location.href='../index.html'">
+      <img src="${p.images ? p.images[0] : p.image}" style="width:44px;height:44px;object-fit:cover;border-radius:8px"/>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:0.78rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.name}</div>
+        <div style="font-size:0.75rem;color:var(--accent);font-family:var(--font-head)">₹${p.price.toLocaleString()}</div>
+      </div>
+      <button onclick="event.stopPropagation();addToCartDirect(${p.id})"
+        style="background:var(--grad-accent);border:none;border-radius:8px;padding:6px 10px;
+               color:white;cursor:pointer;font-size:0.72rem;font-family:var(--font-head);font-weight:600;
+               white-space:nowrap">+ Add</button>
+    </div>`
+  ).join('');
+}
+
+function changeQty(productId, delta) {
+  const item = cart.find(c => c.id === productId);
+  if (!item) return;
+  item.qty = Math.max(1, item.qty + delta);
+  saveCart(); render();
+}
+
+function removeItem(productId) {
+  cart = cart.filter(c => c.id !== productId);
+  saveCart(); render();
+  showToast('🗑️ Item removed');
+}
+
+function addToCartDirect(productId) {
+  if (!currentUser) { showToast('⚠️ Please login first'); return; }
+  const existing = cart.find(c => c.id === productId);
+  if (existing) existing.qty++;
+  else cart.push({ id: productId, qty: 1 });
+  saveCart(); render();
+  showToast('✅ Added to cart!');
+}
+
+function saveCart() {
+  try { localStorage.setItem('cart', JSON.stringify(cart)); } catch(e) {}
+}
+
+function applyCoupon() {
+  const code = (document.getElementById('couponInput')?.value || '').trim().toUpperCase();
+  const msg = document.getElementById('couponMsg');
+  const coupons = { 'NEXUS10': 10, 'WELCOME20': 20, 'ECO15': 15 };
+  if (coupons[code]) {
+    const subtotalEl = document.getElementById('subtotal');
+    const subtotalVal = parseInt((subtotalEl?.textContent || '0').replace(/[₹,]/g, ''));
+    couponDiscount = Math.round(subtotalVal * coupons[code] / 100);
+    if (msg) { msg.style.color = 'var(--green)'; msg.textContent = `✅ Coupon applied! You save ₹${couponDiscount}`; }
+    render();
+  } else {
+    couponDiscount = 0;
+    if (msg) { msg.style.color = 'var(--accent2)'; msg.textContent = '❌ Invalid coupon code. Try: NEXUS10, WELCOME20, ECO15'; }
+  }
+}
+
+function proceedCheckout() {
+  if (!currentUser) {
+    showToast('⚠️ Please login to checkout');
+    setTimeout(() => window.location.href = 'login.html', 1000);
+    return;
+  }
+  if (!cart || cart.length === 0) { showToast('⚠️ Your cart is empty'); return; }
+
+  const totalEl = document.getElementById('totalAmt');
+  const totalVal = totalEl?.textContent || '₹0';
+  const orderId = 'SS' + Date.now().toString().slice(-8);
+  const d = new Date(); d.setDate(d.getDate() + 4);
+  const delivery = d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+
+  // Show confirmation modal
+  const modal = document.getElementById('orderModal');
+  document.getElementById('confirmOrderId').textContent = '#' + orderId;
+  document.getElementById('confirmTotal').textContent = totalVal;
+  document.getElementById('confirmDelivery').textContent = delivery;
+  document.getElementById('orderConfirmMsg').textContent =
+    `Hi ${currentUser.name || 'there'}! Your order has been placed. Confirmation sent to ${currentUser.email || 'your email'} & registered mobile.`;
+
+  if (modal) { modal.style.display = 'flex'; }
+
+  // Send email + SMS notification simulation
+  sendOrderNotification({ id: orderId, items: cart });
+
+  // Clear cart
+  cart = [];
+  saveCart();
+}
+
+function sendOrderNotification(order) {
+  const user = currentUser || { name: 'Customer', email: 'customer@example.com' };
+  const orderTotal = order.items.reduce((sum, item) => {
+    const p = PRODUCTS.find(pr => pr.id === item.id);
+    return sum + (p ? p.price * item.qty : 0);
+  }, 0);
+
+  // Email notification
+  setTimeout(() => showNotifPopup({
+    title: '📧 Email Confirmation Sent',
+    body: `Order #${order.id} confirmed! ₹${orderTotal.toLocaleString()} paid. Sent to: ${user.email || 'your email'}`,
+    type: 'email'
+  }), 1500);
+
+  // SMS notification
+  setTimeout(() => showNotifPopup({
+    title: '📱 SMS Alert Sent',
+    body: `SmartShop: Order #${order.id} placed for ₹${orderTotal.toLocaleString()}. Delivery in 3-7 days. Track at smartshop.in`,
+    type: 'sms'
+  }), 3200);
+}
+
+function showNotifPopup({ title, body, type }) {
+  const popup = document.createElement('div');
+  popup.className = 'notification-popup';
+  const icon = type === 'email' ? 'fas fa-envelope' : 'fas fa-mobile-alt';
+  popup.innerHTML = `
+    <div class="notif-header"><i class="${icon}"></i><strong>${title}</strong>
+      <button onclick="this.closest('.notification-popup').remove()"
+        style="margin-left:auto;background:none;border:none;color:white;cursor:pointer;font-size:0.9rem">✕</button>
+    </div>
+    <div class="notif-body"><div class="notif-msg">${body}</div></div>`;
+  document.body.appendChild(popup);
+  requestAnimationFrame(() => popup.classList.add('show'));
+  setTimeout(() => { popup.classList.remove('show'); setTimeout(() => popup.remove(), 500); }, 5000);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._t);
+  t._t = setTimeout(() => t.classList.remove('show'), 2800);
+}
+</script>
+</body>
+</html>

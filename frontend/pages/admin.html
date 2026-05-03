@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Panel — SmartShop NEXUS</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Exo+2:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    .admin-layout{display:flex;min-height:calc(100vh - 70px)}
+    .admin-sidebar{width:255px;flex-shrink:0;background:var(--surface);border-right:1.5px solid var(--border2);padding:20px 0;position:sticky;top:70px;height:calc(100vh - 70px);overflow-y:auto}
+    .sidebar-lbl{padding:5px 18px;font-size:0.65rem;font-weight:700;letter-spacing:1.5px;color:var(--text-muted);text-transform:uppercase;font-family:var(--font-head);margin-top:10px}
+    .sl{display:flex;align-items:center;gap:11px;padding:10px 18px;text-decoration:none;color:var(--text2);font-size:0.855rem;font-weight:500;transition:all 0.18s;border-left:3px solid transparent;cursor:pointer}
+    .sl i{width:17px;text-align:center;color:var(--text-muted);font-size:0.88rem}
+    .sl:hover,.sl.active{background:rgba(85,51,255,0.06);color:var(--accent);border-left-color:var(--accent)}
+    .sl:hover i,.sl.active i{color:var(--accent)}
+    .sbadge{margin-left:auto;background:var(--accent2);color:white;font-size:0.62rem;font-weight:700;border-radius:50px;padding:2px 7px;font-family:var(--font-head)}
+    .admin-main{flex:1;padding:30px 34px;overflow-x:hidden}
+    .asec{display:none}.asec.active{display:block}
+    .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:26px}
+    .sc{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius-lg);padding:20px;box-shadow:var(--shadow-card);transition:all 0.2s}
+    .sc:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+    .sc-icon{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1.05rem;margin-bottom:12px}
+    .sc-val{font-family:var(--font-head);font-size:1.8rem;font-weight:900;line-height:1;margin-bottom:4px}
+    .sc-lbl{color:var(--text-muted);font-size:0.8rem;margin-bottom:6px}
+    .sc-trend{font-size:0.76rem;font-weight:600;display:flex;align-items:center;gap:4px}
+    .pc{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow-card);margin-bottom:22px}
+    .pc-h{padding:16px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--surface2)}
+    .pc-h h3{font-family:var(--font-head);font-size:0.9rem;font-weight:700}
+    .pc-b{padding:18px 22px}
+    .dt{width:100%;border-collapse:collapse}
+    .dt th{text-align:left;padding:11px 14px;font-family:var(--font-head);font-size:0.7rem;color:var(--text-muted);border-bottom:1.5px solid var(--border);letter-spacing:0.8px;font-weight:600;white-space:nowrap}
+    .dt td{padding:13px 14px;border-bottom:1px solid var(--border);font-size:0.845rem;color:var(--text2);vertical-align:middle}
+    .dt tr:last-child td{border-bottom:none}
+    .dt tr:hover td{background:var(--bg2)}
+    .ab{padding:5px 11px;border-radius:7px;border:none;font-size:0.74rem;font-weight:600;cursor:pointer;font-family:var(--font-head);transition:all 0.15s}
+    .ab-e{background:rgba(85,51,255,0.1);color:var(--accent)}.ab-e:hover{background:var(--accent);color:white}
+    .ab-d{background:rgba(255,61,127,0.1);color:var(--accent2)}.ab-d:hover{background:var(--accent2);color:white}
+    .ab-v{background:rgba(0,200,150,0.1);color:var(--green)}.ab-v:hover{background:var(--green);color:white}
+    .fr{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .fr3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+    .ai,.as,.at{width:100%;padding:11px 13px;background:var(--surface2);border:1.5px solid var(--border2);border-radius:9px;color:var(--text);font-family:var(--font-body);font-size:0.865rem;outline:none;transition:border-color 0.2s}
+    .ai:focus,.as:focus,.at:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(85,51,255,0.1)}
+    .at{min-height:78px;resize:vertical}
+    .al{display:block;font-size:0.78rem;font-weight:600;color:var(--text2);margin-bottom:5px}
+    .ag{margin-bottom:14px}
+    .mo{display:none;position:fixed;inset:0;background:rgba(13,10,46,0.65);backdrop-filter:blur(8px);z-index:9999;align-items:center;justify-content:center;padding:20px}
+    .mo.open{display:flex}
+    .md{background:var(--surface);border:1.5px solid var(--border2);border-radius:var(--radius-xl);padding:30px;max-width:580px;width:100%;box-shadow:var(--shadow-lg);max-height:90vh;overflow-y:auto}
+    .mt{font-family:var(--font-head);font-size:1.05rem;font-weight:800;margin-bottom:20px;display:flex;align-items:center;gap:9px}
+    .mf{display:flex;gap:11px;justify-content:flex-end;margin-top:22px;padding-top:16px;border-top:1px solid var(--border)}
+    .pb-w{background:var(--bg2);border-radius:50px;height:7px;overflow:hidden}
+    .pb{height:100%;border-radius:50px;transition:width 0.5s ease}
+    .chart-area{height:190px;background:var(--surface2);border-radius:11px;display:flex;align-items:flex-end;padding:14px;gap:7px;overflow:hidden}
+    .chart-bar{flex:1;border-radius:5px 5px 0 0;background:var(--grad-accent);transition:height 0.6s cubic-bezier(0.34,1.56,0.64,1);min-width:0}
+    .chart-bar:hover{opacity:0.75}
+    .cl{font-size:0.68rem;color:var(--text-muted);text-align:center;margin-top:5px}
+    .ts{position:relative;display:inline-block;width:42px;height:22px}
+    .ts input{opacity:0;width:0;height:0}
+    .tsl{position:absolute;cursor:pointer;inset:0;background:var(--border2);border-radius:22px;transition:.3s}
+    .tsl::before{content:'';position:absolute;height:16px;width:16px;left:3px;top:3px;background:white;border-radius:50%;transition:.3s}
+    input:checked+.tsl{background:var(--accent)}
+    input:checked+.tsl::before{transform:translateX(20px)}
+    .ua{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.82rem;flex-shrink:0;font-family:var(--font-head)}
+    .cc{background:linear-gradient(135deg,rgba(85,51,255,0.08),rgba(0,229,255,0.06));border:1.5px dashed rgba(85,51,255,0.3);border-radius:var(--radius-lg);padding:16px 18px;display:flex;align-items:center;gap:14px;transition:all 0.2s}
+    .cc:hover{border-color:var(--accent)}
+    .ni{display:flex;align-items:flex-start;gap:13px;padding:13px 0;border-bottom:1px solid var(--border)}
+    .ni:last-child{border-bottom:none}
+    .nd{width:9px;height:9px;border-radius:50%;flex-shrink:0;margin-top:5px}
+    @media(max-width:1024px){.admin-sidebar{display:none}.stats-row{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:640px){.admin-main{padding:18px 14px}.stats-row{grid-template-columns:1fr 1fr}.fr,.fr3{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="../index.html" class="nav-brand" style="text-decoration:none">
+    <span class="brand-icon">⚡</span><span class="brand-name">SMARTSHOP</span>
+  </a>
+  <div class="nav-menu">
+    <a href="#" class="nav-link" onclick="show('dashboard')"><i class="fas fa-th-large"></i> Dashboard</a>
+    <a href="#" class="nav-link" onclick="show('products')"><i class="fas fa-box"></i> Products</a>
+    <a href="#" class="nav-link" onclick="show('orders')"><i class="fas fa-shopping-bag"></i> Orders</a>
+    <a href="#" class="nav-link" onclick="show('users')"><i class="fas fa-users"></i> Users</a>
+    <a href="#" class="nav-link" onclick="show('reports')"><i class="fas fa-chart-line"></i> Reports</a>
+    <a href="#" class="nav-link" onclick="show('settings')"><i class="fas fa-cog"></i> Settings</a>
+  </div>
+  <div class="nav-actions" style="margin-left:auto;gap:10px">
+    <span onclick="show('notifications')" style="cursor:pointer;position:relative" class="nav-btn"><i class="fas fa-bell"></i><span class="cart-badge" style="background:var(--accent2)">5</span></span>
+    <span style="background:rgba(85,51,255,0.1);border:1px solid rgba(85,51,255,0.25);border-radius:50px;padding:7px 14px;font-family:var(--font-head);font-size:0.75rem;font-weight:700;color:var(--accent)">👑 ADMIN</span>
+    <a href="../index.html" class="nav-btn" title="Shop"><i class="fas fa-store"></i></a>
+    <a href="login.html" class="nav-btn" title="Logout" onclick="localStorage.removeItem('user')"><i class="fas fa-sign-out-alt"></i></a>
+  </div>
+</nav>
+
+<div class="admin-layout">
+<!-- SIDEBAR -->
+<aside class="admin-sidebar">
+  <div style="padding:14px 18px 18px;border-bottom:1px solid var(--border);margin-bottom:12px">
+    <div style="display:flex;align-items:center;gap:11px">
+      <div style="width:46px;height:46px;border-radius:50%;background:var(--grad-accent);display:flex;align-items:center;justify-content:center;font-size:1.15rem;color:white;flex-shrink:0">👑</div>
+      <div>
+        <div style="font-family:var(--font-head);font-weight:700;font-size:0.88rem" id="sideAdminName">Admin User</div>
+        <div style="font-size:0.73rem;color:var(--text-muted)">Super Administrator</div>
+        <div style="display:flex;align-items:center;gap:5px;margin-top:3px">
+          <span style="width:7px;height:7px;background:var(--green);border-radius:50%;display:inline-block"></span>
+          <span style="font-size:0.7rem;color:var(--green)">Online</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sidebar-lbl">Main</div>
+  <a class="sl active" onclick="show('dashboard',this)"><i class="fas fa-th-large"></i> Dashboard</a>
+  <a class="sl" onclick="show('notifications',this)"><i class="fas fa-bell"></i> Notifications<span class="sbadge">5</span></a>
+  <div class="sidebar-lbl">Catalogue</div>
+  <a class="sl" onclick="show('products',this)"><i class="fas fa-box-open"></i> Products</a>
+  <a class="sl" onclick="show('categories',this)"><i class="fas fa-th"></i> Categories</a>
+  <a class="sl" onclick="show('inventory',this)"><i class="fas fa-warehouse"></i> Inventory</a>
+  <a class="sl" onclick="show('reviews',this)"><i class="fas fa-star"></i> Reviews</a>
+  <div class="sidebar-lbl">Commerce</div>
+  <a class="sl" onclick="show('orders',this)"><i class="fas fa-shopping-bag"></i> Orders<span class="sbadge">8</span></a>
+  <a class="sl" onclick="show('returns',this)"><i class="fas fa-undo"></i> Returns</a>
+  <a class="sl" onclick="show('coupons',this)"><i class="fas fa-tags"></i> Coupons</a>
+  <div class="sidebar-lbl">People</div>
+  <a class="sl" onclick="show('users',this)"><i class="fas fa-users"></i> Customers</a>
+  <a class="sl" onclick="show('admins',this)"><i class="fas fa-user-shield"></i> Admins</a>
+  <div class="sidebar-lbl">Analytics</div>
+  <a class="sl" onclick="show('reports',this)"><i class="fas fa-chart-line"></i> Reports</a>
+  <a class="sl" onclick="show('analytics',this)"><i class="fas fa-chart-pie"></i> Analytics</a>
+  <div class="sidebar-lbl">System</div>
+  <a class="sl" onclick="show('settings',this)"><i class="fas fa-sliders-h"></i> Settings</a>
+  <a class="sl" onclick="show('security',this)"><i class="fas fa-shield-alt"></i> Security</a>
+  <a class="sl" onclick="show('logs',this)"><i class="fas fa-history"></i> Activity Logs</a>
+</aside>
+
+<main class="admin-main">
+<!-- DASHBOARD -->
+<section class="asec active" id="sec-dashboard">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:12px">
+    <div>
+      <h1 style="font-family:var(--font-head);font-size:1.5rem;font-weight:900;margin-bottom:3px">Welcome back, <span class="gradient-text" id="greetName">Admin</span> 👑</h1>
+      <p style="color:var(--text-muted);font-size:0.86rem">Here's what's happening at SmartShop NEXUS today.</p>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn-ghost" style="font-size:0.8rem;padding:9px 16px" onclick="show('reports')"><i class="fas fa-download" style="margin-right:6px"></i>Export</button>
+      <button class="btn-primary" style="font-size:0.8rem;padding:9px 16px" onclick="openM('pmModal')"><i class="fas fa-plus" style="margin-right:6px"></i>Add Product</button>
+    </div>
+  </div>
+  <div class="stats-row">
+    <div class="sc"><div class="sc-icon" style="background:rgba(85,51,255,0.1)"><i class="fas fa-rupee-sign" style="color:var(--accent)"></i></div><div class="sc-val" style="background:var(--grad-accent);-webkit-background-clip:text;-webkit-text-fill-color:transparent">₹4.2L</div><div class="sc-lbl">Revenue — April 2026</div><div class="sc-trend" style="color:var(--green)"><i class="fas fa-arrow-up"></i> +18.3%</div></div>
+    <div class="sc"><div class="sc-icon" style="background:rgba(0,229,255,0.1)"><i class="fas fa-shopping-bag" style="color:var(--accent3)"></i></div><div class="sc-val" style="color:var(--accent3)">284</div><div class="sc-lbl">Total Orders</div><div class="sc-trend" style="color:var(--green)"><i class="fas fa-arrow-up"></i> +32 this week</div></div>
+    <div class="sc"><div class="sc-icon" style="background:rgba(0,200,150,0.1)"><i class="fas fa-users" style="color:var(--green)"></i></div><div class="sc-val" style="color:var(--green)">1,247</div><div class="sc-lbl">Active Customers</div><div class="sc-trend" style="color:var(--green)"><i class="fas fa-arrow-up"></i> +89 new</div></div>
+    <div class="sc"><div class="sc-icon" style="background:rgba(255,183,0,0.1)"><i class="fas fa-box" style="color:var(--gold)"></i></div><div class="sc-val" style="color:var(--gold)">12</div><div class="sc-lbl">Products Listed</div><div class="sc-trend" style="color:var(--accent2)"><i class="fas fa-exclamation-triangle"></i> 5 low stock</div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:26px">
+    <div class="sc"><div style="font-size:1.3rem;margin-bottom:6px">↩️</div><div style="font-family:var(--font-head);font-size:1.4rem;font-weight:900;color:var(--accent2)">7</div><div style="color:var(--text-muted);font-size:0.79rem">Pending Returns</div></div>
+    <div class="sc"><div style="font-size:1.3rem;margin-bottom:6px">🏷️</div><div style="font-family:var(--font-head);font-size:1.4rem;font-weight:900">3</div><div style="color:var(--text-muted);font-size:0.79rem">Active Coupons</div></div>
+    <div class="sc"><div style="font-size:1.3rem;margin-bottom:6px">⭐</div><div style="font-family:var(--font-head);font-size:1.4rem;font-weight:900;color:var(--green)">4.6</div><div style="color:var(--text-muted);font-size:0.79rem">Avg Rating</div></div>
+    <div class="sc"><div style="font-size:1.3rem;margin-bottom:6px">🌿</div><div style="font-family:var(--font-head);font-size:1.4rem;font-weight:900;color:var(--gold)">7.3</div><div style="color:var(--text-muted);font-size:0.79rem">Avg Eco Score</div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:22px;margin-bottom:22px">
+    <div class="pc"><div class="pc-h"><h3>📊 Monthly Revenue 2026</h3><span class="badge badge-green">Live</span></div>
+      <div class="pc-b"><div class="chart-area" id="revChart"></div>
+        <div style="display:flex;justify-content:space-around;margin-top:5px" id="revLabels"></div></div></div>
+    <div class="pc"><div class="pc-h"><h3>🏆 Top Products</h3></div><div id="topProds" style="padding:10px 14px"></div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:22px">
+    <div class="pc"><div class="pc-h"><h3>🛍️ Recent Orders</h3><button class="ab ab-v" onclick="show('orders')">View All</button></div>
+      <div style="overflow-x:auto"><table class="dt" id="dashOT"></table></div></div>
+    <div class="pc"><div class="pc-h"><h3>🔔 Notifications</h3></div><div id="dashNL" style="padding:0 14px"></div></div>
+  </div>
+</section>
+
+<!-- PRODUCTS -->
+<section class="asec" id="sec-products">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:12px">
+    <h2 style="font-family:var(--font-head);font-size:1.25rem;font-weight:800">📦 Product Management</h2>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <input type="text" class="ai" placeholder="Search products..." oninput="fT('pTbody',this.value)" style="width:200px"/>
+      <select class="as" style="width:150px" onchange="fTS('pTbody',this.value,1)">
+        <option value="">All Categories</option>
+        <option>Electronics</option><option>Clothing</option><option>Sports</option><option>Home &amp; Kitchen</option><option>Books</option>
+      </select>
+      <button class="btn-primary" style="font-size:0.8rem;padding:9px 16px" onclick="openM('pmModal')"><i class="fas fa-plus" style="margin-right:6px"></i>Add Product</button>
+    </div>
+  </div>
+  <div class="pc"><div style="overflow-x:auto"><table class="dt"><thead><tr><th>PRODUCT</th><th>CATEGORY</th><th>PRICE</th><th>ORIG</th><th>STOCK</th><th>ECO</th><th>RATING</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody id="pTbody"></tbody></table></div></div>
+</section>
+
+<!-- CATEGORIES -->
+<section class="asec" id="sec-categories">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:12px">
+    <h2 style="font-family:var(--font-head);font-size:1.25rem;font-weight:800">🗂️ Category Management</h2>
+    <button class="btn-primary" style="font-size:0.8rem;padding:9px 16px" onclick="openM('catModal')"><i class="fas fa-plus" style="margin-right:6px"></i>Add Category</button>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px" id="catGrid"></div>
+</section>
+
+<!-- INVENTORY -->
+<section class="asec" id="sec-inventory">
+  <h2 style="font-family:var(--font-head);font-size:1.25rem;font-weight:800;margin-bottom:22px">🏭 Inventory Management</h2>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:26px">
+    <div class="pc" style="border-color:rgba(255,61,127,0.3)"><div class="pc-b" style="text-align:center"><div style="font-size:1.8rem;margin-bottom:6px">🔴</div><div style="font-family:var(--font-head);font-size:1.5rem;color:var(--accent2);font-weight:900">5</div><div style="color:var(--text-muted);font-size:0.82rem">Critical Low (&lt;20 units)</div></div></div>
+    <div class="pc" style="border-color:rgba(255,183,0,0.3)"><div class="pc-b" style="text-align:center"><div style="font-size:1.8rem;margin-bottom:6px">🟡</div><div style="font-family:var(--font-head);font-size:1.5rem;color:var(--gold);font-weight:900">3</div><div style="color:var(--text-muted);font-size:0.82rem">Medium (20–60 units)</div></div></div>
+    <div class="pc" style="border-color:rgba(0,200,150,0.3)"><div class="pc-b" style="text-align:center"><div style="font-size:1.8rem;margin-bottom:6px">🟢</div><div style="font-family:var(--font-head);font-size:1.5rem;color:var(--green);font-weight:900">4</div><div style="color:var(--text-muted);font-size:0.82rem">Healthy (&gt;60 units)</div></div></div>
+  </div>
+  <div class="pc"><div class="pc-h"><h3>📊 Stock Levels</h3></div><div class="pc-b" id="invList"></div></div>
+</section>
+
+<!-- REVIEWS -->
+<section class="asec" id="sec-reviews">
+  <h2 style="font-family:var(--font-head);font-size:1.25rem;font-weight:800;margin-bottom:22px">⭐ Customer Reviews</h2>
+  <div class="pc"><div style="overflow-x:auto"><table class="dt"><thead><tr><th>CUSTOMER</th><th>PRODUCT</th><th>RATING</th><th>COMMENT</th><th>DATE</th><th>ACTION</th></tr></thead><tbody id="revTbody"></tbody></table></div></div>
+</section>
+
+<!-- ORDERS -->
+<section class="asec" id="sec-orders">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:12px">
+    <h2 style="font-family:var(--font-head);font-size:1.25rem;font-weight:800">🛒 Order Management</h2>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <input type="text" class="ai" placeholder="Search orders..." oninput="fT('ordTbody',this.value)" style="width:190px"/>
+      <select class="as" style="width:140px" onchange="fTS('ordTbody',this.value,4)">
+        <option value="">All Status</option><option>processing</option><option>shipped</option><option>delivered</option><option>cancelled</option>
+      </select>
+      <button class="btn-ghost" style="font-size:0.8rem;padding:9px 16px" onclick="toast('📤 Orders CSV exported!')"><i class="fas fa-file-csv" style="margin-right:6px"></i>Export CSV</button>
+    </div>
+  </div>
+  <div class="pc"><div style="overflow-x:auto"><table class="dt"><thead><tr><th>ORDER ID</th><th>CUSTOMER</th><th>ITEMS</th><th>TOTAL</th><th>STATUS</th><th>DATE</th><th>PAYMENT</th><th>ACTIONS</th></tr></thead><tbody id="ordTbody"></tbody></table></div></div>
+</section>
+
+<!-- RETURNS -->
+<section class="asec" id="sec-returns">
+  <h2 style="font-family:var(--font-head);font-size:1.25rem;font-weight:800;margin-bottom:22px">↩️ Returns &amp; Refunds</h2>
+  <div class="pc"><div style="overflow-x:auto"><table class="dt"><thead><tr><th>RETURN ID</th><th>ORDER</th><th>CUSTOMER</th><th>PRODUCT</th><th>REASON</th><th>REFUND</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody id="retTbody"></tbody></table></div></div>
+</section>
+
+<!-- COUPONS -->
+<section class="asec" id="sec-coupons">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:12px">
+    <h2 style="font-family:var(--font-head);font-size:1.25rem;font-weight:800">🏷️ Coupon Management</h2>
+    <button class="btn-primary" style="font-size:0.8rem;padding:9px 16px" onclick="openM('cpnModal')"><i class="fas fa-plus" style="margin-right:6px"></i>Create Coupon</button>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px" id="cpnGrid"></div>
+</section>
+
+<!-- USERS -->
+<section class="asec" id="sec-users">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:12px">
+    <h2 style="font-family:var(--font-head);font-size:1.25rem;font-weight:800">👥 Customer Management</h2>
+    <input type="text" class="ai" placeholder="Search customers..." oninput="fT('usrTbody',this.value)" style="width:230px"/>
+  </div>
+  <div class="pc"><div style="overflow-x:auto"><table class="dt"><thead><tr><th>CUSTOMER</th><th>EMAIL</th><th>PHONE</th><th>ORDERS</th><th>SPENT</th><th>JOINED</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody id="usrTbody"></tbody></table></div></div>
+</section>
+
+<!-- ADMINS -->
+<section class="asec" id="sec-admins">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:12px">
+    <h2 style="font-family:var(--font-head);font-size:1.25rem;font-weight:800">🛡️ Admin Management</h2>
+    <button class="btn-primary" style="font-size:0.8rem;padding:9px 16px" onclick="openM('admModal')"><i class="fas fa-user-plus" style="margin-right:6px"></i>Add Admin</button>
+  </div>
+  <div class="pc"><div style="overflow-x:auto"><table class="dt"><thead><tr><th>ADMIN</th><th>EMAIL</th><th>ROLE</th><th>PERMISSIONS</th><th>LAST LOGIN</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody id="admTbody"></tbody></table></div></div>
+</section>
+
+<!-- REPORTS -->
+<section class="asec" id="sec-reports">
+  <h2 style="font-family:var(--font-head);font-size:1.25rem;font-weight:800;margin-bottom:22px">📈 Reports &amp; Analytics</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-bottom:22px">
+    <div class="pc"><div class="pc-h"><h3>📦 Sales by Category</h3></div><div class="pc-b" id="catSales"></div></div>
+    <div class="pc"><div class="pc-h"><h3>💰 Revenue Summary</h3></div><div class="pc-b" id="revSum"></div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:22px">
+    <div class="pc"><div class="pc-h"><h3>🌿 Top Eco Products</h3></div><div class="pc-b" id="ecoRep"></div></div>
+    <div class="pc"><div class="pc-h"><h3>📊 Export Reports</h3></div>
+      <div class="pc-b" style="display:flex;flex-direction:column;gap:11px">
+        <button class="btn-ghost" style="justify-content:flex-start;gap:12px" onclick="toast('📥 Orders CSV exported!')"><i class="fas fa-file-csv" style="color:var(--green)"></i>Export Orders CSV</button>
+        <button class="btn-ghost" style="justify-content:flex-start;gap:12px" onclick="toast('📥 Products CSV exported!')"><i class="fas fa-file-csv" style="color:var(--accent)"></i>Export Products CSV</button>
+        <button class="btn-ghost" style="justify-content:flex-start;gap:12px" onclick="toast('📥 Customers CSV exported!')"><i class="fas fa-file-csv" style="color:var(--accent3)"></i>Export Customers CSV</button>
+        <button class="btn-ghost" style="justify-content:flex-start;gap:12px" onclick="toast('📥 Revenue PDF exported!')"><i class="fas fa-file-pdf" style="color:var(--accent2)"></i>Export Revenue PDF</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ANALYTICS -->
+<section class="asec" id="sec-analytics">
+  <h2 style="font-family:var(--font-head);font-size:1.25rem;font-weight:800;margin-bottom:22px">📊 Deep Analytics</h2>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:22px" id="anlCards"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:22px">
+    <div class="pc"><div class="pc-h"><h3>📅 Orders per Weekday</h3></div>
+      <div class="pc-b"><div class="chart-area" id="wdChart"></div>
+        <div style="display:flex;justify-content:space-around;margin-top:5px" id="wdLabels"></div></div></div>
+    <div class="pc"><div class="pc-h"><h3>🛒 Conversion Funnel</h3></div><div class="pc-b" id="funnelDiv"></div></div>
+  </div>
+</section>
+
+<!-- NOTIFICATIONS -->
+<section class="asec" id="sec-notifications">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:22px">
+    <h2 style="font-family:var(--font-head);font-size:1.25rem;font-weight:800">🔔 All Notifications</h2>
+    <button class="ab ab-e" onclick="toast('✅ All marked as read')">Mark all read</button>
+  </div>
+  <div class="pc"><div style="padding:6px 14px" id="allNL"></div></div>
+</section>
+
+<!-- SETTINGS -->
+<section class="asec" id="sec-settings">
+  <h2 style="font-family:var(--font-head);font-size:1.25rem;font-weight:800;margin-bottom:22px">⚙️ Store Settings</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:22px">
+    <div class="pc"><div class="pc-h"><h3>🏪 Store Info</h3></div><div class="pc-b">
+      <div class="ag"><label class="al">Store Name</label><input class="ai" value="SmartShop NEXUS"/></div>
+      <div class="ag"><label class="al">Contact Email</label><input class="ai" type="email" value="support@smartshop.in"/></div>
+      <div class="ag"><label class="al">Support Phone</label><input class="ai" value="+91 98765 43210"/></div>
+      <div class="ag"><label class="al">Address</label><textarea class="at">123 Tech Park, Bengaluru, Karnataka 560001</textarea></div>
+      <button class="btn-primary" style="font-size:0.8rem;padding:9px 18px" onclick="toast('✅ Store settings saved!')">Save Changes</button>
+    </div></div>
+    <div class="pc"><div class="pc-h"><h3>🚚 Shipping &amp; Tax</h3></div><div class="pc-b">
+      <div class="ag"><label class="al">Free Delivery Above (₹)</label><input class="ai" type="number" value="999"/></div>
+      <div class="ag"><label class="al">Standard Delivery Fee (₹)</label><input class="ai" type="number" value="99"/></div>
+      <div class="ag"><label class="al">GST Rate (%)</label><input class="ai" type="number" value="18"/></div>
+      <div class="ag"><label class="al">Return Window (days)</label><input class="ai" type="number" value="30"/></div>
+      <button class="btn-primary" style="font-size:0.8rem;padding:9px 18px" onclick="toast('✅ Shipping settings saved!')">Save Changes</button>
+    </div></div>
+    <div class="pc"><div class="pc-h"><h3>💬 Notification Toggles</h3></div><div class="pc-b">
+      <div style="display:flex;flex-direction:column;gap:15px">
+        <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:0.86rem">Email on new order</span><label class="ts"><input type="checkbox" checked/><span class="tsl"></span></label></div>
+        <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:0.86rem">SMS on order shipped</span><label class="ts"><input type="checkbox" checked/><span class="tsl"></span></label></div>
+        <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:0.86rem">Low stock alerts</span><label class="ts"><input type="checkbox" checked/><span class="tsl"></span></label></div>
+        <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:0.86rem">New review alerts</span><label class="ts"><input type="checkbox"/><span class="tsl"></span></label></div>
+        <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:0.86rem">Daily revenue digest</span><label class="ts"><input type="checkbox" checked/><span class="tsl"></span></label></div>
+      </div>
+    </div></div>
+    <div class="pc"><div class="pc-h"><h3>💳 Payment Methods</h3></div><div class="pc-b">
+      <div style="display:flex;flex-direction:column;gap:15px">
+        <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:0.86rem"><i class="fas fa-mobile-alt" style="color:var(--accent);margin-right:7px"></i>UPI (GPay, PhonePe)</span><label class="ts"><input type="checkbox" checked/><span class="tsl"></span></label></div>
+        <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:0.86rem"><i class="fab fa-cc-visa" style="color:var(--accent3);margin-right:7px"></i>Credit / Debit Cards</span><label class="ts"><input type="checkbox" checked/><span class="tsl"></span></label></div>
+        <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:0.86rem"><i class="fas fa-university" style="color:var(--gold);margin-right:7px"></i>Net Banking</span><label class="ts"><input type="checkbox" checked/><span class="tsl"></span></label></div>
+        <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:0.86rem"><i class="fas fa-money-bill-wave" style="color:var(--green);margin-right:7px"></i>Cash on Delivery</span><label class="ts"><input type="checkbox" checked/><span class="tsl"></span></label></div>
+        <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:0.86rem"><i class="fas fa-credit-card" style="color:var(--accent2);margin-right:7px"></i>EMI (No-Cost)</span><label class="ts"><input type="checkbox" checked/><span class="tsl"></span></label></div>
+      </div>
+    </div></div>
+  </div>
+</section>
+
+<!-- SECURITY -->
+<section class="asec" id="sec-security">
+  <h2 style="font-family:var(--font-head);font-size:1.25rem;font-weight:800;margin-bottom:22px">🔐 Security Settings</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:22px">
+    <div class="pc"><div class="pc-h"><h3>🔑 Change Admin Password</h3></div><div class="pc-b">
+      <div class="ag"><label class="al">Current Password</label>
+        <div style="position:relative"><input class="ai" type="password" id="sCur" placeholder="Current password" style="padding-right:42px"/>
+          <button type="button" onclick="togP('sCur',this)" style="position:absolute;right:11px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-muted);cursor:pointer"><i class="fas fa-eye"></i></button></div></div>
+      <div class="ag"><label class="al">New Password</label>
+        <div style="position:relative"><input class="ai" type="password" id="sNew" placeholder="New password (8+ chars)" style="padding-right:42px" oninput="pwdUI(this.value,'sPBar','sPChecks')"/>
+          <button type="button" onclick="togP('sNew',this)" style="position:absolute;right:11px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-muted);cursor:pointer"><i class="fas fa-eye"></i></button></div>
+        <div id="sPBar" style="height:4px;border-radius:2px;margin-top:5px;width:0%;transition:all 0.3s"></div>
+        <div id="sPChecks" style="margin-top:7px;display:flex;flex-wrap:wrap;gap:5px"></div></div>
+      <div class="ag"><label class="al">Confirm New Password</label>
+        <div style="position:relative"><input class="ai" type="password" id="sConf" placeholder="Confirm new password" style="padding-right:42px"/>
+          <button type="button" onclick="togP('sConf',this)" style="position:absolute;right:11px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-muted);cursor:pointer"><i class="fas fa-eye"></i></button></div></div>
+      <button class="btn-primary" style="font-size:0.8rem;padding:9px 18px" onclick="chgPwd()">Update Password</button>
+    </div></div>
+    <div class="pc"><div class="pc-h"><h3>🛡️ Security Controls</h3></div><div class="pc-b">
+      <div style="display:flex;flex-direction:column;gap:15px">
+        <div style="display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:0.86rem;font-weight:600">Two-Factor Authentication</div><div style="font-size:0.74rem;color:var(--text-muted)">OTP via SMS/Authenticator</div></div><label class="ts"><input type="checkbox" checked/><span class="tsl"></span></label></div>
+        <div style="display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:0.86rem;font-weight:600">Login Alert Emails</div><div style="font-size:0.74rem;color:var(--text-muted)">Email on each admin login</div></div><label class="ts"><input type="checkbox" checked/><span class="tsl"></span></label></div>
+        <div style="display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:0.86rem;font-weight:600">Session Timeout (30 min)</div><div style="font-size:0.74rem;color:var(--text-muted)">Auto-logout on inactivity</div></div><label class="ts"><input type="checkbox" checked/><span class="tsl"></span></label></div>
+        <div style="display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:0.86rem;font-weight:600">IP Whitelist</div><div style="font-size:0.74rem;color:var(--text-muted)">Restrict to known IPs</div></div><label class="ts"><input type="checkbox"/><span class="tsl"></span></label></div>
+        <div style="display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:0.86rem;font-weight:600">Strong Password Policy</div><div style="font-size:0.74rem;color:var(--text-muted)">Enforce 8 chars + symbols</div></div><label class="ts"><input type="checkbox" checked/><span class="tsl"></span></label></div>
+      </div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ACTIVITY LOGS -->
+<section class="asec" id="sec-logs">
+  <h2 style="font-family:var(--font-head);font-size:1.25rem;font-weight:800;margin-bottom:22px">📋 Activity Logs</h2>
+  <div class="pc"><div style="overflow-x:auto"><table class="dt"><thead><tr><th>TIME</th><th>ADMIN</th><th>ACTION</th><th>DETAILS</th><th>IP ADDRESS</th></tr></thead><tbody id="logTbody"></tbody></table></div></div>
+</section>
+</main>
+</div>
+
+<!-- MODALS -->
+<!-- Add Product -->
+<div class="mo" id="pmModal"><div class="md">
+  <div class="mt"><i class="fas fa-plus-circle" style="color:var(--accent)"></i> Add New Product</div>
+  <div class="fr"><div class="ag"><label class="al">Product Name *</label><input class="ai" id="mpN" placeholder="e.g. Wireless Earbuds Pro"/></div>
+  <div class="ag"><label class="al">Brand</label><input class="ai" id="mpBr" placeholder="e.g. SonicPeak"/></div></div>
+  <div class="ag"><label class="al">Description *</label><textarea class="at" id="mpD" placeholder="Full product description..."></textarea></div>
+  <div class="fr3">
+    <div class="ag"><label class="al">Sale Price (₹) *</label><input class="ai" id="mpP" type="number" placeholder="2999"/></div>
+    <div class="ag"><label class="al">Original Price (₹)</label><input class="ai" id="mpOP" type="number" placeholder="4999"/></div>
+    <div class="ag"><label class="al">Stock Qty</label><input class="ai" id="mpSt" type="number" placeholder="50"/></div>
+  </div>
+  <div class="fr">
+    <div class="ag"><label class="al">Category *</label><select class="as" id="mpC"><option>Electronics</option><option>Clothing</option><option>Sports</option><option>Home &amp; Kitchen</option><option>Books</option></select></div>
+    <div class="ag"><label class="al">Eco-Score (1–10)</label><input class="ai" id="mpE" type="number" min="1" max="10" placeholder="7"/></div>
+  </div>
+  <div class="ag"><label class="al">Image URL</label><input class="ai" id="mpI" placeholder="https://..."/></div>
+  <div class="mf">
+    <button class="btn-ghost" style="font-size:0.83rem;padding:9px 18px" onclick="closeM('pmModal')">Cancel</button>
+    <button class="btn-primary" style="font-size:0.83rem;padding:9px 22px" onclick="saveProd()">Save Product</button>
+  </div>
+</div></div>
+
+<!-- Add Category -->
+<div class="mo" id="catModal"><div class="md" style="max-width:400px">
+  <div class="mt"><i class="fas fa-th" style="color:var(--accent)"></i> Add Category</div>
+  <div class="ag"><label class="al">Category Name *</label><input class="ai" id="caN" placeholder="e.g. Accessories"/></div>
+  <div class="ag"><label class="al">Description</label><textarea class="at" id="caD" placeholder="Brief description..."></textarea></div>
+  <div class="mf">
+    <button class="btn-ghost" style="font-size:0.83rem;padding:9px 18px" onclick="closeM('catModal')">Cancel</button>
+    <button class="btn-primary" style="font-size:0.83rem;padding:9px 22px" onclick="saveCat()">Add Category</button>
+  </div>
+</div></div>
+
+<!-- Add Coupon -->
+<div class="mo" id="cpnModal"><div class="md" style="max-width:460px">
+  <div class="mt"><i class="fas fa-tags" style="color:var(--accent)"></i> Create Coupon</div>
+  <div class="fr">
+    <div class="ag"><label class="al">Coupon Code *</label><input class="ai" id="cpC" placeholder="e.g. SAVE20" style="text-transform:uppercase"/></div>
+    <div class="ag"><label class="al">Discount (%)</label><input class="ai" id="cpD" type="number" placeholder="20"/></div>
+  </div>
+  <div class="fr">
+    <div class="ag"><label class="al">Min Order (₹)</label><input class="ai" id="cpM" type="number" placeholder="500"/></div>
+    <div class="ag"><label class="al">Max Uses</label><input class="ai" id="cpU" type="number" placeholder="100"/></div>
+  </div>
+  <div class="ag"><label class="al">Expiry Date</label><input class="ai" id="cpExp" type="date"/></div>
+  <div class="mf">
+    <button class="btn-ghost" style="font-size:0.83rem;padding:9px 18px" onclick="closeM('cpnModal')">Cancel</button>
+    <button class="btn-primary" style="font-size:0.83rem;padding:9px 22px" onclick="saveCpn()">Create Coupon</button>
+  </div>
+</div></div>
+
+<!-- Add Admin (with strong password) -->
+<div class="mo" id="admModal"><div class="md" style="max-width:480px">
+  <div class="mt"><i class="fas fa-user-shield" style="color:var(--accent)"></i> Add New Admin</div>
+  <div class="fr">
+    <div class="ag"><label class="al">Full Name *</label><input class="ai" id="aN" placeholder="Admin Name"/></div>
+    <div class="ag"><label class="al">Email *</label><input class="ai" id="aE" type="email" placeholder="admin@smartshop.in"/></div>
+  </div>
+  <div class="ag"><label class="al">Admin Role</label>
+    <select class="as" id="aR">
+      <option value="super">Super Admin — Full Access</option>
+      <option value="product">Product Manager — Products &amp; Categories</option>
+      <option value="order">Order Manager — Orders &amp; Returns</option>
+      <option value="support">Support Agent — Read-only</option>
+    </select></div>
+  <div class="ag"><label class="al">Temporary Password *</label>
+    <div style="position:relative"><input class="ai" type="password" id="aPwd" placeholder="Min 8 chars, use uppercase, numbers &amp; symbols" style="padding-right:42px" oninput="pwdUI(this.value,'aPwdBar','aPwdChecks')"/>
+      <button type="button" onclick="togP('aPwd',this)" style="position:absolute;right:11px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-muted);cursor:pointer"><i class="fas fa-eye"></i></button></div>
+    <div id="aPwdBar" style="height:4px;border-radius:2px;margin-top:5px;width:0%;transition:all 0.3s"></div>
+    <div id="aPwdChecks" style="margin-top:7px;display:flex;flex-wrap:wrap;gap:5px"></div>
+    <div style="background:rgba(85,51,255,0.07);border:1px solid rgba(85,51,255,0.18);border-radius:8px;padding:10px 12px;margin-top:10px;font-size:0.76rem;color:var(--text-muted)">
+      🔒 Strong password required: 8+ characters, uppercase, lowercase, number, and symbol (e.g. !@#$%)
+    </div>
+  </div>
+  <div class="mf">
+    <button class="btn-ghost" style="font-size:0.83rem;padding:9px 18px" onclick="closeM('admModal')">Cancel</button>
+    <button class="btn-primary" style="font-size:0.83rem;padding:9px 22px" onclick="saveAdm()">Add Admin</button>
+  </div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+<script src="../js/data.js"></script>
+<script>
+// DATA
+const ORD=[
+  {id:'SS2026001',customer:'Priya Sharma',email:'priya@gmail.com',items:2,total:5998,status:'processing',date:'Apr 30, 2026',payment:'UPI'},
+  {id:'SS2026002',customer:'Arjun Verma',email:'arjun@gmail.com',items:1,total:8999,status:'shipped',date:'Apr 29, 2026',payment:'Card'},
+  {id:'SS2026003',customer:'Sneha Patel',email:'sneha@gmail.com',items:3,total:3497,status:'delivered',date:'Apr 28, 2026',payment:'COD'},
+  {id:'SS2026004',customer:'Rahul Gupta',email:'rahul@gmail.com',items:1,total:45999,status:'processing',date:'Apr 27, 2026',payment:'EMI'},
+  {id:'SS2026005',customer:'Ananya Roy',email:'ananya@gmail.com',items:2,total:2098,status:'delivered',date:'Apr 26, 2026',payment:'Net Banking'},
+  {id:'SS2026006',customer:'Kiran Mehta',email:'kiran@gmail.com',items:1,total:12999,status:'shipped',date:'Apr 25, 2026',payment:'UPI'},
+  {id:'SS2026007',customer:'Pooja Singh',email:'pooja@gmail.com',items:4,total:7895,status:'cancelled',date:'Apr 24, 2026',payment:'Card'},
+  {id:'SS2026008',customer:'Dev Kumar',email:'dev@gmail.com',items:1,total:599,status:'delivered',date:'Apr 23, 2026',payment:'UPI'}
+];
+const USRS=[
+  {name:'Priya Sharma',email:'priya@gmail.com',phone:'+91 99001 12345',orders:8,spent:32450,joined:'Jan 2026',status:'active'},
+  {name:'Arjun Verma',email:'arjun@gmail.com',phone:'+91 98765 43210',orders:3,spent:18200,joined:'Feb 2026',status:'active'},
+  {name:'Sneha Patel',email:'sneha@gmail.com',phone:'+91 90000 11111',orders:12,spent:58900,joined:'Dec 2025',status:'active'},
+  {name:'Rahul Gupta',email:'rahul@gmail.com',phone:'+91 80001 22222',orders:1,spent:45999,joined:'Apr 2026',status:'active'},
+  {name:'Ananya Roy',email:'ananya@gmail.com',phone:'+91 70002 33333',orders:5,spent:12300,joined:'Mar 2026',status:'inactive'},
+  {name:'Kiran Mehta',email:'kiran@gmail.com',phone:'+91 60003 44444',orders:7,spent:29870,joined:'Jan 2026',status:'active'}
+];
+const ADMS=[
+  {name:'Admin User',email:'admin@smartshop.in',role:'Super Admin',perms:'Full Access',lastLogin:'Apr 30, 2026 09:12',status:'active'},
+  {name:'Product Mgr',email:'products@smartshop.in',role:'Product Manager',perms:'Products, Categories',lastLogin:'Apr 29, 2026 14:30',status:'active'},
+  {name:'Order Mgr',email:'orders@smartshop.in',role:'Order Manager',perms:'Orders, Returns',lastLogin:'Apr 28, 2026 11:00',status:'active'}
+];
+const RETS=[
+  {id:'RET001',orderId:'SS2026007',customer:'Pooja Singh',product:'Smart Watch Series X',reason:'Size issue',refund:'₹8,999',status:'approved'},
+  {id:'RET002',orderId:'SS2026005',customer:'Ananya Roy',product:'Running Shoes Elite V3',reason:'Defective',refund:'₹3,499',status:'pending'},
+  {id:'RET003',orderId:'SS2026003',customer:'Sneha Patel',product:'Bamboo Bottle',reason:'Wrong color',refund:'₹899',status:'processing'}
+];
+const REVS=[
+  {customer:'Priya Sharma',product:'Wireless Earbuds Pro X',rating:5,comment:'Amazing sound quality!',date:'Apr 28'},
+  {customer:'Arjun Verma',product:'Smart Watch Series X',rating:4,comment:'Great watch, battery could be better.',date:'Apr 26'},
+  {customer:'Sneha Patel',product:'Eco Yoga Mat Pro',rating:5,comment:'Best yoga mat ever!',date:'Apr 25'},
+  {customer:'Rahul Gupta',product:'Laptop UltraSlim Pro',rating:5,comment:'Blazing fast, gorgeous display!',date:'Apr 24'}
+];
+const NOTIFS=[
+  {color:'var(--accent2)',title:'Low stock: Laptop UltraSlim Pro',msg:'Only 15 units. Consider restocking.',time:'2 min ago'},
+  {color:'var(--green)',title:'New order #SS2026001 — ₹5,998',msg:'Priya Sharma placed a new order.',time:'8 min ago'},
+  {color:'var(--accent)',title:'New 5★ review: Eco Yoga Mat',msg:'Sneha Patel left a 5-star review.',time:'1 hr ago'},
+  {color:'var(--gold)',title:'Return request RET002',msg:'Ananya Roy raised a return request.',time:'2 hr ago'},
+  {color:'var(--accent3)',title:'Coupon NEXUS10 — 48 uses left',msg:'Consider extending the coupon.',time:'3 hr ago'}
+];
+const LOGS=[
+  {time:'Apr 30, 2026 09:12',admin:'admin@smartshop.in',action:'LOGIN',details:'Admin login successful',ip:'192.168.1.1'},
+  {time:'Apr 30, 2026 09:15',admin:'admin@smartshop.in',action:'PRODUCT_EDIT',details:'Updated stock: Laptop UltraSlim',ip:'192.168.1.1'},
+  {time:'Apr 29, 2026 14:30',admin:'products@smartshop.in',action:'LOGIN',details:'Product Manager login',ip:'192.168.1.45'},
+  {time:'Apr 29, 2026 14:35',admin:'products@smartshop.in',action:'PRODUCT_ADD',details:'Added: Coffee Maker Deluxe v2',ip:'192.168.1.45'},
+  {time:'Apr 28, 2026 11:00',admin:'orders@smartshop.in',action:'ORDER_UPDATE',details:'SS2026007 status → Cancelled',ip:'10.0.0.5'},
+  {time:'Apr 28, 2026 11:10',admin:'orders@smartshop.in',action:'RETURN_APPROVE',details:'RET001 refund approved ₹8,999',ip:'10.0.0.5'}
+];
+const SC={processing:{label:'Processing',cls:'badge-yellow'},shipped:{label:'Shipped',cls:'badge-blue'},delivered:{label:'Delivered',cls:'badge-green'},cancelled:{label:'Cancelled',cls:'badge-red'},approved:{label:'Approved',cls:'badge-green'},pending:{label:'Pending',cls:'badge-yellow'},processing2:{label:'Processing',cls:'badge-yellow'},active:{label:'Active',cls:'badge-green'},inactive:{label:'Inactive',cls:'badge-red'}};
+const MONTHS=['Jan','Feb','Mar','Apr'];const REV=[180000,240000,310000,420000];
+const WD=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];const WDV=[24,31,28,42,55,68,39];
+
+document.addEventListener('DOMContentLoaded',()=>{
+  try{const u=JSON.parse(localStorage.getItem('user'));if(u){const n=u.name||'Admin';document.getElementById('sideAdminName').textContent=n;document.getElementById('greetName').textContent=n;}}catch(e){}
+  renderAll();
+});
+
+function renderAll(){
+  rDash();rProds();rOrds();rUsrs();rAdms();rRets();rRevs();rCpns();rRep();rNotifs();rLogs();rCats();rAnl();rInv();
+}
+
+function show(id,linkEl){
+  document.querySelectorAll('.asec').forEach(s=>s.classList.remove('active'));
+  const s=document.getElementById('sec-'+id);if(s)s.classList.add('active');
+  document.querySelectorAll('.sl,.nav-link').forEach(l=>l.classList.remove('active'));
+  if(linkEl)linkEl.classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function rDash(){
+  const max=Math.max(...REV);
+  const rc=document.getElementById('revChart');
+  if(rc)rc.innerHTML=REV.map((v,i)=>`<div class="chart-bar" style="height:${(v/max*100)}%;opacity:${i===3?1:0.45}" title="${MONTHS[i]}: ₹${v.toLocaleString()}"></div>`).join('');
+  const rl=document.getElementById('revLabels');
+  if(rl)rl.innerHTML=MONTHS.map(m=>`<div class="cl">${m}</div>`).join('');
+  const tp=document.getElementById('topProds');
+  if(tp)tp.innerHTML=PRODUCTS.slice(0,5).map(p=>`<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)"><img src="${p.images?p.images[0]:p.image}" style="width:38px;height:38px;object-fit:cover;border-radius:8px;flex-shrink:0" onerror="this.style.display='none'"/><div style="flex:1;min-width:0"><div style="font-size:0.8rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.name}</div><div style="font-size:0.72rem;color:var(--text-muted)">⭐${p.rating} · ${p.reviews} reviews</div></div><div style="font-family:var(--font-head);color:var(--accent);font-size:0.8rem;font-weight:700;flex-shrink:0">₹${p.price.toLocaleString()}</div></div>`).join('');
+  const ot=document.getElementById('dashOT');
+  if(ot)ot.innerHTML=`<thead><tr><th>ORDER</th><th>CUSTOMER</th><th>TOTAL</th><th>STATUS</th></tr></thead><tbody>`+ORD.slice(0,5).map(o=>{const s=SC[o.status]||{};return`<tr><td style="font-family:var(--font-head);font-size:0.77rem;color:var(--accent)">#${o.id}</td><td>${o.customer}</td><td style="font-weight:700">₹${o.total.toLocaleString()}</td><td><span class="badge ${s.cls}">${s.label}</span></td></tr>`;}).join('')+`</tbody>`;
+  ['dashNL','allNL'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=NOTIFS.map(n=>`<div class="ni"><div class="nd" style="background:${n.color}"></div><div style="flex:1"><div style="font-size:0.82rem;font-weight:600">${n.title}</div><div style="font-size:0.75rem;color:var(--text-muted);margin-top:2px">${n.msg}</div><div style="font-size:0.71rem;color:var(--text-muted);margin-top:3px">${n.time}</div></div><button class="ab ab-e" onclick="this.closest('.ni').remove()">✓</button></div>`).join('');});
+}
+
+function rProds(){
+  const tb=document.getElementById('pTbody');if(!tb)return;
+  tb.innerHTML=PRODUCTS.map(p=>{const sc=p.stock<20?'badge-red':p.stock<60?'badge-yellow':'badge-green';const sl=p.stock<20?'Low':p.stock<60?'Medium':'In Stock';return`<tr data-search="${p.name.toLowerCase()} ${p.category.toLowerCase()}"><td><div style="display:flex;align-items:center;gap:9px"><img src="${p.images?p.images[0]:p.image}" style="width:42px;height:42px;object-fit:cover;border-radius:8px;flex-shrink:0" onerror="this.style.display='none'"/><div><div style="font-weight:600;font-size:0.84rem">${p.name}</div><div style="font-size:0.72rem;color:var(--text-muted)">${p.brand||''}</div></div></div></td><td><span class="badge badge-blue" style="font-size:0.7rem">${p.category}</span></td><td style="font-family:var(--font-head);color:var(--accent);font-weight:700">₹${p.price.toLocaleString()}</td><td style="text-decoration:line-through;color:var(--text-muted)">₹${p.originalPrice.toLocaleString()}</td><td>${p.stock}</td><td><span style="color:${p.sustainabilityScore>=8?'var(--green)':'var(--gold)'}">🌿${p.sustainabilityScore}/10</span></td><td>⭐${p.rating}(${p.reviews})</td><td><span class="badge ${sc}" style="font-size:0.7rem">${sl}</span></td><td style="white-space:nowrap"><button class="ab ab-e" style="margin-right:3px" onclick="toast('✏️ Editing ${p.name.replace(/'/g,"\\'")}')">Edit</button><button class="ab ab-d" onclick="toast('🗑️ Deleted')">Del</button></td></tr>`;}).join('');
+}
+
+function rOrds(){
+  const tb=document.getElementById('ordTbody');if(!tb)return;
+  tb.innerHTML=ORD.map(o=>{const s=SC[o.status]||{};return`<tr data-search="${o.id.toLowerCase()} ${o.customer.toLowerCase()} ${o.status}"><td style="font-family:var(--font-head);font-size:0.78rem;color:var(--accent)">#${o.id}</td><td><div style="font-weight:600;font-size:0.84rem">${o.customer}</div><div style="font-size:0.72rem;color:var(--text-muted)">${o.email}</div></td><td>${o.items}</td><td style="font-weight:700">₹${o.total.toLocaleString()}</td><td><span class="badge ${s.cls}">${s.label}</span></td><td style="color:var(--text-muted);font-size:0.8rem">${o.date}</td><td><span class="badge badge-blue" style="font-size:0.7rem">${o.payment}</span></td><td style="white-space:nowrap"><button class="ab ab-v" style="margin-right:3px" onclick="toast('👁️ Order ${o.id}')">View</button><button class="ab ab-e" onclick="toast('🔄 Status updated #${o.id}')">Update</button></td></tr>`;}).join('');
+}
+
+function rUsrs(){
+  const tb=document.getElementById('usrTbody');if(!tb)return;
+  const cols=['#5533ff','#ff3d7f','#00c896','#ffb700','#00e5ff','#a855f7'];
+  tb.innerHTML=USRS.map((u,i)=>{const s=SC[u.status]||{};return`<tr data-search="${u.name.toLowerCase()} ${u.email.toLowerCase()}"><td><div style="display:flex;align-items:center;gap:9px"><div class="ua" style="background:${cols[i%cols.length]}20;color:${cols[i%cols.length]};border:1px solid ${cols[i%cols.length]}40">${u.name.charAt(0)}${u.name.split(' ')[1]?.charAt(0)||''}</div><div style="font-weight:600;font-size:0.84rem">${u.name}</div></div></td><td style="font-size:0.8rem">${u.email}</td><td style="font-size:0.8rem">${u.phone}</td><td>${u.orders}</td><td style="font-weight:700;color:var(--accent)">₹${u.spent.toLocaleString()}</td><td style="color:var(--text-muted);font-size:0.8rem">${u.joined}</td><td><span class="badge ${s.cls}">${s.label||u.status}</span></td><td style="white-space:nowrap"><button class="ab ab-v" style="margin-right:3px" onclick="toast('👁️ Viewing ${u.name}')">View</button><button class="ab ab-d" onclick="toast('⚠️ Block ${u.name}')">Block</button></td></tr>`;}).join('');
+}
+
+function rAdms(){
+  const tb=document.getElementById('admTbody');if(!tb)return;
+  tb.innerHTML=ADMS.map(a=>{const s=SC[a.status]||{};return`<tr><td><div style="display:flex;align-items:center;gap:9px"><div class="ua" style="background:rgba(85,51,255,0.1);color:var(--accent);border:1px solid rgba(85,51,255,0.2)">${a.name.charAt(0)}</div><span style="font-weight:600;font-size:0.84rem">${a.name}</span></div></td><td style="font-size:0.8rem">${a.email}</td><td><span class="badge badge-blue" style="font-size:0.7rem">${a.role}</span></td><td style="font-size:0.8rem;color:var(--text-muted)">${a.perms}</td><td style="font-size:0.78rem;color:var(--text-muted)">${a.lastLogin}</td><td><span class="badge ${s.cls}">${s.label||a.status}</span></td><td style="white-space:nowrap"><button class="ab ab-e" style="margin-right:3px" onclick="toast('✏️ Editing ${a.name}')">Edit</button><button class="ab ab-d" onclick="toast('🗑️ Admin removed')">Remove</button></td></tr>`;}).join('');
+}
+
+function rRets(){
+  const tb=document.getElementById('retTbody');if(!tb)return;
+  tb.innerHTML=RETS.map(r=>{const s=SC[r.status]||{label:r.status,cls:'badge-yellow'};return`<tr><td style="font-family:var(--font-head);font-size:0.78rem;color:var(--accent)">${r.id}</td><td style="font-size:0.8rem">#${r.orderId}</td><td style="font-weight:600">${r.customer}</td><td style="font-size:0.8rem">${r.product}</td><td style="font-size:0.8rem;color:var(--text-muted)">${r.reason}</td><td style="font-weight:700;color:var(--green)">${r.refund}</td><td><span class="badge ${s.cls}">${s.label}</span></td><td><button class="ab ab-v" onclick="toast('✅ Return ${r.id} approved!')">Approve</button></td></tr>`;}).join('');
+}
+
+function rRevs(){
+  const tb=document.getElementById('revTbody');if(!tb)return;
+  tb.innerHTML=REVS.map(r=>`<tr><td style="font-weight:600;font-size:0.84rem">${r.customer}</td><td style="font-size:0.8rem">${r.product}</td><td><span style="color:var(--gold)">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</span></td><td style="max-width:200px;font-size:0.8rem;color:var(--text-muted)">${r.comment}</td><td style="color:var(--text-muted);font-size:0.78rem">${r.date}</td><td><button class="ab ab-d" onclick="toast('🗑️ Review removed')">Remove</button></td></tr>`).join('');
+}
+
+function rCpns(){
+  const g=document.getElementById('cpnGrid');if(!g)return;
+  const cpns=[
+    {code:'NEXUS10',disc:10,min:0,uses:52,max:100,expiry:'May 31, 2026',color:'var(--accent)'},
+    {code:'WELCOME20',disc:20,min:500,uses:89,max:200,expiry:'Jun 15, 2026',color:'var(--green)'},
+    {code:'ECO15',disc:15,min:999,uses:23,max:150,expiry:'May 20, 2026',color:'var(--gold)'}
+  ];
+  g.innerHTML=cpns.map(c=>`<div class="cc"><div><div style="font-family:var(--font-head);font-size:1rem;font-weight:900;color:${c.color};letter-spacing:2px">${c.code}</div><div style="font-size:0.78rem;color:var(--text-muted);margin-top:3px">${c.disc}% off · Min ₹${c.min||'none'}</div><div style="font-size:0.75rem;color:var(--text-muted)">Expires: ${c.expiry}</div></div><div style="margin-left:auto;text-align:right"><div style="font-family:var(--font-head);font-size:1.1rem;font-weight:800">${c.uses}<span style="font-size:0.68rem;color:var(--text-muted)">/${c.max}</span></div><div style="font-size:0.71rem;color:var(--text-muted)">uses</div><div style="display:flex;gap:6px;margin-top:8px"><button class="ab ab-e" onclick="toast('✏️ Editing ${c.code}')">Edit</button><button class="ab ab-d" onclick="toast('🗑️ Deleted')">Del</button></div></div></div>`).join('');
+}
+
+function rRep(){
+  const catS={Electronics:312450,Sports:87600,'Home & Kitchen':95800,Clothing:42100,Books:18900};
+  const sbc=document.getElementById('catSales');
+  if(sbc){const max=Math.max(...Object.values(catS));sbc.innerHTML=Object.entries(catS).map(([k,v])=>`<div style="margin-bottom:13px"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:0.82rem;font-weight:600">${k}</span><span style="font-size:0.82rem;font-weight:700;color:var(--accent)">₹${(v/1000).toFixed(0)}K</span></div><div class="pb-w"><div class="pb" style="width:${(v/max*100).toFixed(0)}%;background:var(--grad-accent)"></div></div></div>`).join('');}
+  const rs=document.getElementById('revSum');
+  if(rs)rs.innerHTML=[{label:'Total Revenue (2026)',val:'₹5,56,850',color:'var(--accent)'},{label:'Avg Order Value',val:'₹1,960',color:'var(--accent3)'},{label:'Total Orders',val:'284',color:'var(--green)'},{label:'Repeat Customers',val:'38%',color:'var(--gold)'},{label:'Cancelled Rate',val:'4.2%',color:'var(--accent2)'},{label:'Refund Amount',val:'₹13,397',color:'var(--warning)'}].map(s=>`<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border)"><span style="font-size:0.83rem;color:var(--text-muted)">${s.label}</span><span style="font-weight:700;color:${s.color};font-family:var(--font-head);font-size:0.88rem">${s.val}</span></div>`).join('');
+  const er=document.getElementById('ecoRep');
+  if(er)er.innerHTML=PRODUCTS.filter(p=>p.sustainabilityScore>=8).map(p=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)"><span style="font-size:0.82rem;font-weight:600">${p.name}</span><span style="color:var(--green);font-weight:700">🌿${p.sustainabilityScore}/10</span></div>`).join('');
+}
+
+function rNotifs(){rDash();}
+
+function rLogs(){
+  const tb=document.getElementById('logTbody');if(!tb)return;
+  tb.innerHTML=LOGS.map(l=>`<tr><td style="font-size:0.78rem;color:var(--text-muted);white-space:nowrap">${l.time}</td><td style="font-size:0.8rem">${l.admin}</td><td><span class="badge badge-blue" style="font-size:0.68rem">${l.action}</span></td><td style="font-size:0.8rem;color:var(--text-muted)">${l.details}</td><td style="font-size:0.78rem;color:var(--text-muted)">${l.ip}</td></tr>`).join('');
+}
+
+function rCats(){
+  const g=document.getElementById('catGrid');if(!g)return;
+  const cats=[{name:'Electronics',icon:'📱'},{name:'Clothing',icon:'👕'},{name:'Sports',icon:'🏃'},{name:'Home & Kitchen',icon:'🏠'},{name:'Books',icon:'📚'}];
+  g.innerHTML=cats.map(c=>{const cnt=PRODUCTS.filter(p=>p.category===c.name).length;return`<div class="pc" style="cursor:pointer;transition:all 0.2s" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'"><div class="pc-b" style="text-align:center"><div style="font-size:2.2rem;margin-bottom:10px">${c.icon}</div><div style="font-family:var(--font-head);font-weight:700;margin-bottom:4px">${c.name}</div><div style="color:var(--text-muted);font-size:0.82rem">${cnt} products</div><div style="display:flex;gap:7px;justify-content:center;margin-top:13px"><button class="ab ab-e" onclick="toast('✏️ Editing ${c.name}')">Edit</button><button class="ab ab-d" onclick="toast('🗑️ Deleted')">Del</button></div></div></div>`;}).join('');
+}
+
+function rAnl(){
+  const ac=document.getElementById('anlCards');
+  if(ac)ac.innerHTML=[{label:'Conversion Rate',val:'3.8%',icon:'🎯',color:'var(--accent)'},{label:'Avg Session Duration',val:'4m 23s',icon:'⏱️',color:'var(--accent3)'},{label:'Cart Abandonment',val:'62%',icon:'🛒',color:'var(--accent2)'},{label:'Mobile Orders',val:'74%',icon:'📱',color:'var(--green)'},{label:'Repeat Purchase Rate',val:'38%',icon:'🔄',color:'var(--gold)'},{label:'Net Promoter Score',val:'72',icon:'⭐',color:'var(--accent)'}].map(s=>`<div class="sc"><div style="font-size:1.4rem;margin-bottom:9px">${s.icon}</div><div style="font-family:var(--font-head);font-size:1.4rem;font-weight:900;color:${s.color}">${s.val}</div><div style="color:var(--text-muted);font-size:0.79rem;margin-top:3px">${s.label}</div></div>`).join('');
+  const maxW=Math.max(...WDV);
+  const wc=document.getElementById('wdChart');if(wc)wc.innerHTML=WDV.map((v,i)=>`<div class="chart-bar" style="height:${(v/maxW*100)}%;opacity:${i===5?1:0.5}" title="${WD[i]}: ${v}"></div>`).join('');
+  const wl=document.getElementById('wdLabels');if(wl)wl.innerHTML=WD.map(d=>`<div class="cl">${d}</div>`).join('');
+  const fc=document.getElementById('funnelDiv');
+  if(fc){const fn=[{label:'Visited',val:10000,pct:100},{label:'Viewed Product',val:6200,pct:62},{label:'Added to Cart',val:2400,pct:24},{label:'Started Checkout',val:980,pct:9.8},{label:'Completed Order',val:380,pct:3.8}];
+    fc.innerHTML=fn.map(f=>`<div style="margin-bottom:11px"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:0.8rem;font-weight:600">${f.label}</span><span style="font-size:0.8rem;color:var(--text-muted)">${f.val.toLocaleString()} · ${f.pct}%</span></div><div class="pb-w"><div class="pb" style="width:${f.pct}%;background:var(--grad-accent)"></div></div></div>`).join('');}
+}
+
+function rInv(){
+  const el=document.getElementById('invList');if(!el)return;
+  el.innerHTML=PRODUCTS.map(p=>{const c=p.stock<20?'var(--accent2)':p.stock<60?'var(--gold)':'var(--green)';const pct=Math.min((p.stock/200)*100,100);return`<div style="margin-bottom:16px"><div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:0.83rem;font-weight:600">${p.name}</span><span style="font-size:0.8rem;font-weight:700;color:${c}">${p.stock} units</span></div><div class="pb-w"><div class="pb" style="width:${pct}%;background:${c}"></div></div></div>`;}).join('');
+}
+
+// TABLE FILTER
+function fT(id,q){const rows=document.querySelectorAll('#'+id+' tr');const ql=(q||'').toLowerCase();rows.forEach(r=>{const t=(r.dataset.search||r.textContent).toLowerCase();r.style.display=t.includes(ql)?'':'none';});}
+function fTS(id,val,col){const rows=document.querySelectorAll('#'+id+' tr');rows.forEach(r=>{if(!val){r.style.display='';return;}const c=r.cells[col];r.style.display=(c&&c.textContent.toLowerCase().includes(val.toLowerCase()))?'':'none';});}
+
+// MODALS
+function openM(id){const m=document.getElementById(id);if(m)m.classList.add('open');}
+function closeM(id){const m=document.getElementById(id);if(m)m.classList.remove('open');}
+document.addEventListener('click',e=>{document.querySelectorAll('.mo.open').forEach(m=>{if(e.target===m)m.classList.remove('open');});});
+
+// SAVE
+function saveProd(){const n=document.getElementById('mpN')?.value.trim();if(!n){toast('⚠️ Product name required');return;}closeM('pmModal');toast('✅ Product "'+n+'" saved!');}
+function saveCat(){const n=document.getElementById('caN')?.value.trim();if(!n){toast('⚠️ Category name required');return;}closeM('catModal');toast('✅ Category "'+n+'" added!');rCats();}
+function saveCpn(){const c=document.getElementById('cpC')?.value.trim().toUpperCase();if(!c){toast('⚠️ Coupon code required');return;}closeM('cpnModal');toast('✅ Coupon "'+c+'" created!');rCpns();}
+function saveAdm(){
+  const n=document.getElementById('aN')?.value.trim();
+  const e=document.getElementById('aE')?.value.trim();
+  const p=document.getElementById('aPwd')?.value;
+  if(!n||!e){toast('⚠️ Name and email are required');return;}
+  if(!p||p.length<8){toast('⚠️ Password must be at least 8 characters');return;}
+  const rules=[p.length>=8,/[A-Z]/.test(p),/[0-9]/.test(p),/[^a-zA-Z0-9]/.test(p)];
+  if(!rules.every(Boolean)){toast('⚠️ Password must include uppercase, number and symbol');return;}
+  closeM('admModal');toast('✅ Admin "'+n+'" added with strong password!');rAdms();
+}
+
+// PASSWORD STRENGTH UI
+function pwdUI(pwd,barId,checksId){
+  const bar=document.getElementById(barId);const checksEl=document.getElementById(checksId);if(!bar)return;
+  const rules=[{label:'8+ chars',ok:pwd.length>=8},{label:'Uppercase',ok:/[A-Z]/.test(pwd)},{label:'Lowercase',ok:/[a-z]/.test(pwd)},{label:'Number',ok:/[0-9]/.test(pwd)},{label:'Symbol',ok:/[^a-zA-Z0-9]/.test(pwd)}];
+  const score=rules.filter(r=>r.ok).length;
+  const lvls=[{w:'0%',c:'transparent'},{w:'20%',c:'var(--accent2)'},{w:'40%',c:'var(--warning)'},{w:'60%',c:'var(--gold)'},{w:'80%',c:'var(--accent3)'},{w:'100%',c:'var(--green)'}];
+  const lv=lvls[score];bar.style.width=lv.w;bar.style.background=lv.c;
+  if(checksEl)checksEl.innerHTML=rules.map(r=>`<span style="font-size:0.7rem;padding:2px 8px;border-radius:50px;background:${r.ok?'rgba(0,200,150,0.12)':'rgba(0,0,0,0.05)'};color:${r.ok?'var(--green)':'var(--text-muted)'};border:1px solid ${r.ok?'rgba(0,200,150,0.3)':'var(--border)'};transition:all 0.2s">${r.ok?'✓':'○'} ${r.label}</span>`).join('');
+}
+
+// CHANGE PASSWORD
+function chgPwd(){
+  const cur=document.getElementById('sCur')?.value;const nw=document.getElementById('sNew')?.value;const conf=document.getElementById('sConf')?.value;
+  if(!cur){toast('⚠️ Enter current password');return;}
+  if(!nw||nw.length<8){toast('⚠️ New password must be 8+ chars');return;}
+  if(nw!==conf){toast('⚠️ Passwords do not match');return;}
+  const rules=[nw.length>=8,/[A-Z]/.test(nw),/[a-z]/.test(nw),/[0-9]/.test(nw),/[^a-zA-Z0-9]/.test(nw)];
+  if(rules.filter(r=>r).length<4){toast('⚠️ Use a stronger password — add uppercase, numbers & symbols');return;}
+  toast('✅ Password updated successfully!');
+}
+
+// TOGGLE PASSWORD
+function togP(id,btn){const inp=document.getElementById(id);if(!inp)return;const show=inp.type==='password';inp.type=show?'text':'password';btn.innerHTML=`<i class="fas fa-eye${show?'-slash':''}"></i>`;}
+
+// TOAST
+function toast(msg){const t=document.getElementById('toast');if(!t)return;t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2800);}
+</script>
+</body>
+</html>

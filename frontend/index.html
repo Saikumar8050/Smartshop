@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <title>SmartShop NEXUS — AI-Powered Smart Shopping</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Exo+2:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+
+<!-- ── ANNOUNCEMENT BAR ─────────────────────── -->
+<div class="announcement-bar">
+  🚀 Free delivery above ₹999 &nbsp;|&nbsp; 🤖 AI-powered recommendations &nbsp;|&nbsp;
+  <a href="pages/register.html">Sign up for 10% off →</a>
+</div>
+
+<!-- ── NAVBAR ──────────────────────────────── -->
+<nav class="navbar" id="navbar">
+  <a href="index.html" class="nav-brand" style="text-decoration:none">
+    <span class="brand-icon">⚡</span>
+    <span class="brand-name">SMARTSHOP</span>
+  </a>
+
+  <div class="nav-menu">
+    <a href="index.html" class="nav-link active"><i class="fas fa-home"></i> Home</a>
+    <div class="nav-dropdown-wrap">
+      <a href="#" class="nav-link"><i class="fas fa-th-large"></i> Categories <i class="fas fa-chevron-down" style="font-size:.65rem;margin-left:2px"></i></a>
+      <div class="nav-dropdown">
+        <a href="#" onclick="filterByCategory('Electronics');scrollToProducts()"><span style="margin-right:8px">📱</span> Electronics</a>
+        <a href="#" onclick="filterByCategory('Clothing');scrollToProducts()"><span style="margin-right:8px">👕</span> Clothing</a>
+        <a href="#" onclick="filterByCategory('Sports');scrollToProducts()"><span style="margin-right:8px">🏃</span> Sports & Fitness</a>
+        <a href="#" onclick="filterByCategory('Home & Kitchen');scrollToProducts()"><span style="margin-right:8px">🏠</span> Home & Kitchen</a>
+        <a href="#" onclick="filterByCategory('Books');scrollToProducts()"><span style="margin-right:8px">📚</span> Books</a>
+      </div>
+    </div>
+    <a href="#" onclick="sortAndScroll('discount')" class="nav-link"><i class="fas fa-tags"></i> Deals</a>
+    <a href="#aiRecs" class="nav-link"><i class="fas fa-robot"></i> AI Picks</a>
+    <a href="pages/orders.html" class="nav-link"><i class="fas fa-box"></i> Orders</a>
+    <a href="pages/cart.html" class="nav-link"><i class="fas fa-shopping-bag"></i> Cart</a>
+  </div>
+
+  <!-- Smart Search -->
+  <div class="nav-search">
+    <div class="search-wrap">
+      <i class="fas fa-search search-icon"></i>
+      <input type="text" id="searchInput" placeholder='Try "budget headphones under 2000"…'/>
+      <button class="voice-btn" onclick="startVoiceSearch()" title="Voice Search">
+        <i class="fas fa-microphone"></i>
+      </button>
+    </div>
+  </div>
+
+  <div class="nav-actions">
+    <a href="pages/wishlist.html" class="nav-btn" title="Wishlist"><i class="fas fa-heart"></i></a>
+    <a href="pages/cart.html" class="nav-btn cart-btn" title="Cart" style="position:relative">
+      <i class="fas fa-shopping-bag"></i>
+      <span class="cart-badge" id="cartCount">0</span>
+    </a>
+    <div class="user-menu" id="userMenu">
+      <button class="nav-btn" onclick="toggleUserDropdown()"><i class="fas fa-user-circle"></i></button>
+      <div class="user-dropdown" id="userDropdown">
+        <div id="loggedOutMenu">
+          <a href="pages/login.html"><i class="fas fa-sign-in-alt"></i> Login</a>
+          <a href="pages/register.html"><i class="fas fa-user-plus"></i> Register</a>
+        </div>
+        <div id="loggedInMenu" style="display:none">
+          <a href="pages/orders.html"><i class="fas fa-box"></i> My Orders</a>
+          <a href="pages/wishlist.html"><i class="fas fa-heart"></i> Wishlist</a>
+          <a href="pages/admin.html" id="adminLink" style="display:none"><i class="fas fa-cog"></i> Admin Panel</a>
+          <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ── HERO ─────────────────────────────────── -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-eyebrow">⚡ Next-Gen Shopping Experience</div>
+    <h1 class="hero-title">
+      Shop Smarter<br/>
+      <span class="gradient-text">Not Harder</span><br/>
+      <span class="gradient-text2" style="font-size:.75em">with AI</span>
+    </h1>
+    <p class="hero-sub">Ask in plain English — "budget gifts for gamers", "something eco-friendly under ₹1000". Our AI understands you.</p>
+    <div class="hero-actions">
+      <button class="btn-primary" onclick="scrollToProducts()">
+        <i class="fas fa-rocket" style="margin-right:8px"></i>Explore Products
+      </button>
+      <button class="btn-ghost" onclick="openChat()">
+        Chat with AI <i class="fas fa-robot" style="margin-left:8px"></i>
+      </button>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><span data-target="10000" data-suffix="+">0</span><label>Products</label></div>
+      <div class="stat"><span data-target="50000" data-suffix="+">0</span><label>Customers</label></div>
+      <div class="stat"><span data-target="98" data-suffix="%">0</span><label>Satisfaction</label></div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="hero-orb"></div>
+    <div class="floating-card card1"><i class="fas fa-brain"></i> AI Recommendations</div>
+    <div class="floating-card card2"><i class="fas fa-shield-alt"></i> Secure Payments</div>
+    <div class="floating-card card3"><i class="fas fa-leaf"></i> Eco-Friendly Scores</div>
+  </div>
+</section>
+
+<!-- ── CATEGORIES ───────────────────────────── -->
+<section class="categories-section">
+  <div class="section-header">
+    <h2>Browse Categories</h2>
+    <span class="section-badge">5 Departments</span>
+  </div>
+  <div class="categories-grid">
+    <div class="cat-card" onclick="filterByCategory('Electronics');scrollToProducts()"><div class="cat-icon">📱</div><span>Electronics</span></div>
+    <div class="cat-card" onclick="filterByCategory('Clothing');scrollToProducts()"><div class="cat-icon">👕</div><span>Clothing</span></div>
+    <div class="cat-card" onclick="filterByCategory('Home & Kitchen');scrollToProducts()"><div class="cat-icon">🏠</div><span>Home & Kitchen</span></div>
+    <div class="cat-card" onclick="filterByCategory('Books');scrollToProducts()"><div class="cat-icon">📚</div><span>Books</span></div>
+    <div class="cat-card" onclick="filterByCategory('Sports');scrollToProducts()"><div class="cat-icon">🏃</div><span>Sports & Fitness</span></div>
+    <div class="cat-card" onclick="filterByCategory('all');scrollToProducts()"><div class="cat-icon">🛍️</div><span>All Products</span></div>
+  </div>
+</section>
+
+<!-- ── PRODUCTS ─────────────────────────────── -->
+<section class="products-section" id="products">
+  <div class="products-header">
+    <h2>All Products</h2>
+    <div class="filters">
+      <select class="filter-select" id="sortSelect" onchange="sortProducts()">
+        <option value="default">Sort By</option>
+        <option value="price-low">Price: Low → High</option>
+        <option value="price-high">Price: High → Low</option>
+        <option value="rating">Top Rated</option>
+        <option value="eco">Most Eco-Friendly</option>
+        <option value="discount">Biggest Discount</option>
+        <option value="popular">Most Viewed</option>
+      </select>
+      <button class="filter-btn active" onclick="filterByCategory('all');document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));this.classList.add('active')">All</button>
+      <button class="filter-btn" data-cat="Electronics" onclick="filterByCategory('Electronics');document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));this.classList.add('active')">Electronics</button>
+      <button class="filter-btn" data-cat="Clothing" onclick="filterByCategory('Clothing');document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));this.classList.add('active')">Clothing</button>
+      <button class="filter-btn" data-cat="Sports" onclick="filterByCategory('Sports');document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));this.classList.add('active')">Sports</button>
+      <button class="filter-btn" data-cat="Home & Kitchen" onclick="filterByCategory('Home & Kitchen');document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));this.classList.add('active')">Home</button>
+      <button class="filter-btn" data-cat="Books" onclick="filterByCategory('Books');document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));this.classList.add('active')">Books</button>
+    </div>
+  </div>
+  <!-- Search context label -->
+  <div id="searchContextLabel" style="display:none;padding:6px 0 14px;font-size:.85rem;color:var(--text-muted);font-weight:500"></div>
+  <div class="products-grid" id="productsGrid"></div>
+</section>
+
+<!-- ── AI RECOMMENDATIONS ────────────────────── -->
+<section class="recommendations-section" id="aiRecs" style="display:none">
+  <div class="nexus-section-header">
+    <h2>🤖 Recommended For You</h2>
+    <span class="section-badge ai">Personalised</span>
+  </div>
+  <p class="section-sub-label">Based on your browsing history</p>
+  <div class="products-grid" id="recsGrid"></div>
+</section>
+
+<!-- ── BECAUSE YOU VIEWED ────────────────────── -->
+<section class="recommendations-section" id="becauseSection" style="display:none">
+  <div class="nexus-section-header">
+    <h2>💡 Because You Viewed</h2>
+    <span class="section-badge" style="background:rgba(255,183,0,.1);border-color:rgba(255,183,0,.3);color:var(--gold)">Inspired by you</span>
+  </div>
+  <p class="section-sub-label" id="becauseLabel"></p>
+  <div class="products-grid" id="becauseGrid"></div>
+</section>
+
+<!-- ── RECENTLY VIEWED ───────────────────────── -->
+<section class="recommendations-section" id="recentlyViewedSection" style="display:none">
+  <div class="nexus-section-header">
+    <h2>🕐 Recently Viewed</h2>
+    <span class="section-badge">Your history</span>
+  </div>
+  <div class="product-row-scroll" id="recentlyViewedGrid"></div>
+</section>
+
+<!-- ── SAVE FOR LATER ───────────────────────── -->
+<section id="saveForLaterSection" style="display:none;padding:0 80px 40px">
+  <div class="nexus-section-header">
+    <h2>🔖 Saved For Later</h2>
+    <span class="section-badge">Quick access</span>
+  </div>
+  <div id="saveForLaterGrid"></div>
+</section>
+
+<!-- ── FEATURES STRIP ───────────────────────── -->
+<section style="padding:50px 80px;background:linear-gradient(135deg,rgba(85,51,255,.04) 0%,rgba(0,229,255,.04) 100%);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:28px;max-width:1100px;margin:0 auto">
+    <div style="text-align:center"><div style="font-size:1.9rem;margin-bottom:10px">🚀</div><div style="font-family:var(--font-head);font-weight:700;font-size:.88rem;margin-bottom:5px">Fast Delivery</div><div style="color:var(--text-muted);font-size:.8rem">Free above ₹999. 3–7 days.</div></div>
+    <div style="text-align:center"><div style="font-size:1.9rem;margin-bottom:10px">🤖</div><div style="font-family:var(--font-head);font-weight:700;font-size:.88rem;margin-bottom:5px">AI Search</div><div style="color:var(--text-muted);font-size:.8rem">Talk naturally, not keywords.</div></div>
+    <div style="text-align:center"><div style="font-size:1.9rem;margin-bottom:10px">⚖️</div><div style="font-family:var(--font-head);font-weight:700;font-size:.88rem;margin-bottom:5px">Compare</div><div style="color:var(--text-muted);font-size:.8rem">Side-by-side product comparison.</div></div>
+    <div style="text-align:center"><div style="font-size:1.9rem;margin-bottom:10px">🔔</div><div style="font-family:var(--font-head);font-weight:700;font-size:.88rem;margin-bottom:5px">Price Alerts</div><div style="color:var(--text-muted);font-size:.8rem">Get notified on price drops.</div></div>
+    <div style="text-align:center"><div style="font-size:1.9rem;margin-bottom:10px">🌿</div><div style="font-family:var(--font-head);font-weight:700;font-size:.88rem;margin-bottom:5px">Eco Scores</div><div style="color:var(--text-muted);font-size:.8rem">Shop sustainably with ratings.</div></div>
+  </div>
+</section>
+
+<!-- ── CHATBOT ───────────────────────────────── -->
+<button class="chat-fab" id="chatFab" onclick="openChat()">
+  <i class="fas fa-robot"></i>
+  <span class="chat-pulse"></span>
+</button>
+
+<div class="chat-window" id="chatWindow">
+  <div class="chat-header">
+    <div class="chat-avatar"><i class="fas fa-robot"></i></div>
+    <div>
+      <strong>ShopBot AI</strong>
+      <small>Ask in plain English — always online</small>
+    </div>
+    <button onclick="closeChat()" class="chat-close"><i class="fas fa-times"></i></button>
+  </div>
+  <div class="chat-messages" id="chatMessages">
+    <div class="bot-msg">
+      👋 Hi! I'm <strong>ShopBot</strong> — your AI shopping assistant.<br/><br/>
+      Try asking:<br/>
+      • "budget headphones under 2000"<br/>
+      • "gifts for gamers"<br/>
+      • "find me something like this"<br/>
+      • "what's best for college students?"<br/>
+      • "compare earbuds and speaker"
+    </div>
+  </div>
+  <div class="chat-input-row">
+    <input type="text" id="chatInput" placeholder='Ask anything…' onkeypress="chatKeyPress(event)"/>
+    <button onclick="sendChatMessage()"><i class="fas fa-paper-plane"></i></button>
+  </div>
+</div>
+
+<!-- ── TOAST ─────────────────────────────────── -->
+<div class="toast" id="toast"></div>
+
+<!-- ── MOBILE BOTTOM TAB BAR ─────────────────── -->
+<nav class="mobile-tabbar">
+  <a href="index.html" class="active">
+    <i class="fas fa-home"></i><span>Home</span>
+  </a>
+  <a href="#products" onclick="scrollToProducts()">
+    <i class="fas fa-th-large"></i><span>Shop</span>
+  </a>
+  <a href="pages/cart.html" class="tab-cart-badge" id="mobileCartTab" data-count="0">
+    <i class="fas fa-shopping-bag"></i><span>Cart</span>
+  </a>
+  <a href="pages/wishlist.html">
+    <i class="fas fa-heart"></i><span>Wishlist</span>
+  </a>
+  <a href="pages/login.html">
+    <i class="fas fa-user"></i><span>Account</span>
+  </a>
+</nav>
+
+<!-- ── FOOTER ────────────────────────────────── -->
+<footer class="footer">
+  <div class="footer-content">
+    <div class="footer-brand">
+      <div class="nav-brand" style="margin-bottom:12px">
+        <span class="brand-icon">⚡</span>
+        <span class="brand-name" style="font-size:1.3rem">SMARTSHOP</span>
+      </div>
+      <p>Next-gen AI-powered e-commerce. Shop with natural language, compare products, get price alerts, and discover eco-friendly choices — all in one place.</p>
+      <div style="display:flex;gap:12px;margin-top:16px">
+        <a href="#" style="width:34px;height:34px;background:rgba(255,255,255,.1);border-radius:50%;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.7);text-decoration:none;font-size:.9rem"><i class="fab fa-twitter"></i></a>
+        <a href="#" style="width:34px;height:34px;background:rgba(255,255,255,.1);border-radius:50%;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.7);text-decoration:none;font-size:.9rem"><i class="fab fa-instagram"></i></a>
+        <a href="#" style="width:34px;height:34px;background:rgba(255,255,255,.1);border-radius:50%;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.7);text-decoration:none;font-size:.9rem"><i class="fab fa-linkedin"></i></a>
+      </div>
+    </div>
+    <div class="footer-links">
+      <h4>Shop</h4>
+      <a href="#" onclick="filterByCategory('Electronics')">Electronics</a>
+      <a href="#" onclick="filterByCategory('Clothing')">Clothing</a>
+      <a href="#" onclick="filterByCategory('Sports')">Sports & Fitness</a>
+      <a href="#" onclick="filterByCategory('Home & Kitchen')">Home & Kitchen</a>
+      <a href="#" onclick="filterByCategory('Books')">Books</a>
+    </div>
+    <div class="footer-links">
+      <h4>Account</h4>
+      <a href="pages/login.html">Login</a>
+      <a href="pages/register.html">Register</a>
+      <a href="pages/orders.html">My Orders</a>
+      <a href="pages/wishlist.html">Wishlist</a>
+      <a href="pages/cart.html">Cart</a>
+    </div>
+    <div class="footer-links">
+      <h4>Help</h4>
+      <span>30-Day Returns</span>
+      <span>Price Drop Alerts</span>
+      <span>Restock Notifications</span>
+      <span>AI Shopping Assistant</span>
+      <span>Eclipse IDE Compatible</span>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 SmartShop NEXUS · AI-Powered E-Commerce</span>
+    <span style="display:flex;gap:16px">
+      <a href="#" style="color:rgba(255,255,255,.4);text-decoration:none">Privacy</a>
+      <a href="#" style="color:rgba(255,255,255,.4);text-decoration:none">Terms</a>
+      <a href="#" style="color:rgba(255,255,255,.4);text-decoration:none">Support</a>
+    </span>
+  </div>
+</footer>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/chat.js"></script>
+<script>
+// Keep mobile cart tab badge in sync
+setInterval(() => {
+  let c = 0;
+  try { const cart = JSON.parse(localStorage.getItem('cart')||'[]'); c = cart.reduce((s,i)=>s+(i.qty||0),0); } catch(e){}
+  const t = document.getElementById('mobileCartTab');
+  if (t) { t.dataset.count = c > 0 ? c : ''; }
+}, 1000);
+</script>
+</body>
+</html>
